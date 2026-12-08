@@ -1,12 +1,14 @@
 # Crypto Market Monitor
 
+[![Tests](https://github.com/harsh-github007/Digital-Currency/actions/workflows/tests.yml/badge.svg)](https://github.com/harsh-github007/Digital-Currency/actions/workflows/tests.yml)
+
 A web dashboard for the 30 largest cryptocurrencies by market value. It shows live prices, and how risky each coin has been over the past year: volatility, worst drawdown, beta and correlation to Bitcoin, and how the largest coins move together.
 
 **Live site:** https://harsh-github007.github.io/Digital-Currency/
 
 ![Market workspace with live prices and a coin chart](assets/screenshot.png)
 
-The interface uses white cards on a soft grey page, with a dark version that follows the system setting. The market table fits its card at every width: columns drop away on smaller screens instead of being cut off, and the table scrolls inside its card with a sticky header. Below it, the selected coin's chart sits beside its risk statistics. Search, a stablecoin filter, keyboard-accessible sorting and chart range controls keep exploration quick, and transitions respect reduced-motion preferences.
+**Method:** daily log returns for the top 30 coins give annualised volatility (×√365), maximum drawdown, and beta and correlation to Bitcoin; live prices come from public exchange APIs and a daily GitHub Action keeps a year of history.
 
 ## What it shows
 
