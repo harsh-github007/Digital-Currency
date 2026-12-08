@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risk | Crypto Risk Monitor | Harsh Raj</title>
+  <meta name="description" content="Live prices and one-year risk for the 30 largest cryptocurrencies: volatility, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations, and a portfolio builder.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crypto Risk Monitor: the top 30 digital assets">
+  <meta property="og:description" content="Live prices, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations and a portfolio builder for the 30 largest cryptocurrencies.">
+  <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=5">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#7B1E34">
+  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%237B1E34%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+</head>
+<body data-page="risk">
+  <div class="band"><div class="wrap band-in"><span><b>RISK MONITOR</b><i>|</i>Digital assets &middot; top 30 by market value</span><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div></div>
+  <header class="wrap masthead">
+    <a class="brand" href="index.html">Harsh Raj <span>Independent research</span></a>
+    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coin detail</a><a href="risk.html" aria-current="page">Risk</a><a href="portfolio.html">Portfolio</a><a href="method.html">Method</a><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Code</a></nav>
+  </header>
+
+  <main class="wrap">
+    <section class="cover" aria-labelledby="title">
+      <p class="kicker">Risk comparison</p>
+      <h1 id="title">Which coins paid for their risk</h1>
+      <p class="deck">Every coin with a full year of prices, measured the same way: return, volatility, worst fall, Value at Risk, expected shortfall, and return per unit of risk.</p>
+    </section>
+
+    <div class="guide" aria-label="How to read the risk measures">
+      <div><b>Volatility</b><p>How much the price swings in a typical year. 60% means a one-standard-deviation year spans roughly &plusmn;60%.</p></div>
+      <div><b>VaR and expected shortfall</b><p>VaR (95%) is the daily loss beaten on only 1 day in 20. Expected shortfall is the average loss on those bad days.</p></div>
+      <div><b>Sharpe and Sortino</b><p>Return per unit of risk. Sortino counts only downside swings. Above 1 is strong; below 0 means the coin lost money.</p></div>
+    </div>
+
+    <section class="section" id="risk" aria-labelledby="riskHead">
+      <h2 class="rule" id="riskHead">Risk table</h2>
+      <figure class="exhibit">
+        <figcaption><b>Exhibit 4:</b> One-year risk and risk-adjusted return, every coin with a full year of prices</figcaption>
+        <div class="table-scroll"><table class="tbl risk-table" id="riskTable"></table></div>
+        <p class="src" id="riskNote">Daily closing prices over the past year. VaR and expected shortfall are historical, one-day, 95%. Sharpe and Sortino use a 0% risk-free rate. Stablecoins and wrapped tokens are left out. Select a heading to sort, or a coin to open it above.</p>
+        <p class="empty muted" id="riskEmpty" hidden></p>
+      </figure>
+    </section>
+
+    <section class="section pair">
+      <figure class="exhibit" id="risk-view" aria-labelledby="rrHead">
+        <h2 class="rule" id="rrHead">Risk and return</h2>
+        <figcaption><b>Exhibit 5:</b> One-year return against volatility; dot size is market value</figcaption>
+        <div class="scatter-box"><canvas id="scatter" aria-label="Risk and return scatter chart"></canvas></div>
+        <p class="src">Further right is more volatile; higher is a better return. The line at $100 is break-even. Select a dot to open the coin.</p>
+        <p class="empty muted" id="scatterEmpty" hidden></p>
+      </figure>
+      <figure class="exhibit" aria-labelledby="corrHead">
+        <h2 class="rule" id="corrHead">Correlation</h2>
+        <figcaption><b>Exhibit 6:</b> How the 10 largest coins' daily returns moved together over the year</figcaption>
+        <div class="heat-scroll"><table class="heat" id="heat"></table></div>
+        <p class="src">From &minus;1 (opposite) to +1 (in step). High correlations mean holding several coins diversifies less than it seems.</p>
+        <p class="empty muted" id="heatEmpty" hidden></p>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap foot-in"><span><b>Harsh Raj</b> &middot; Independent research</span><span>For information only; not investment advice. Past volatility does not predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+
+
+  <script src="assets/vendor/chart.umd.js"></script>
+  <script type="module" src="assets/app.js?v=20261208d"></script>
+</body>
+</html>

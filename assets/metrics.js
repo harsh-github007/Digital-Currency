@@ -95,3 +95,83 @@ export function lastDays(series, n) {
   for (const key of Object.keys(series)) out[key] = Array.isArray(series[key]) ? series[key].slice(k) : series[key];
   return out;
 }
+
+// ---------------------------------------------------------------- tail risk and risk-adjusted return
+
+/** Day-to-day simple returns, used for losses and portfolio arithmetic. */
+export function simpleReturns(prices) {
+  const out = [];
+  for (let i = 1; i < prices.length; i++) {
+    const a = prices[i - 1], b = prices[i];
+    if (a > 0 && b > 0) out.push(b / a - 1);
+  }
+  return out;
+}
+
+/** Empirical quantile with linear interpolation between order statistics. */
+export function quantile(xs, q) {
+  if (!xs.length) return NaN;
+  const s = [...xs].sort((a, b) => a - b);
+  const pos = (s.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+
+/** Historical one-day Value at Risk: the loss (as a positive fraction) exceeded on only (1 - level) of days. */
+export function valueAtRisk(returns, level = 0.95) {
+  return returns.length < 20 ? NaN : -quantile(returns, 1 - level);
+}
+
+/** Historical expected shortfall: the average loss on the days at or beyond the VaR threshold. */
+export function expectedShortfall(returns, level = 0.95) {
+  if (returns.length < 20) return NaN;
+  const cut = quantile(returns, 1 - level);
+  const tail = returns.filter(r => r <= cut);
+  return -mean(tail);
+}
+
+/** Annualised Sharpe ratio of daily simple returns; rf is an annual rate. */
+export function sharpe(returns, rf = 0) {
+  const sd = stdev(returns);
+  if (!(sd > 0)) return NaN;
+  const excess = mean(returns) - rf / PERIODS_PER_YEAR;
+  return excess / sd * Math.sqrt(PERIODS_PER_YEAR);
+}
+
+/** Annualised Sortino ratio: like Sharpe, but only falls below the risk-free rate count as risk. */
+export function sortino(returns, rf = 0) {
+  if (returns.length < 2) return NaN;
+  const rfd = rf / PERIODS_PER_YEAR;
+  const downside = Math.sqrt(mean(returns.map(r => Math.min(0, r - rfd) ** 2)));
+  if (!(downside > 0)) return NaN;
+  return (mean(returns) - rfd) / downside * Math.sqrt(PERIODS_PER_YEAR);
+}
+
+/** Annualised volatility over a trailing window, one value per price (null until the window is full). */
+export function rollingVol(prices, window = 30) {
+  const r = logReturns(prices);
+  return prices.map((_, i) => (i < window ? null : stdev(r.slice(i - window, i)) * Math.sqrt(PERIODS_PER_YEAR)));
+}
+
+// ---------------------------------------------------------------- portfolios
+
+/** Keep only the dates every series shares. Series are {t, p}. Returns {t, prices: [[...], ...]}. */
+export function alignMany(series) {
+  if (!series.length) return { t: [], prices: [] };
+  const maps = series.map(s => new Map(s.t.map((t, i) => [t, s.p[i]])));
+  const t = series[0].t.filter(d => maps.every(m => m.get(d) > 0));
+  return { t, prices: maps.map(m => t.map(d => m.get(d))) };
+}
+
+/** A portfolio rebalanced to fixed weights every day. Weights are normalised to sum to 1.
+ *  Returns the shared dates, daily simple returns and the value of 1 invested at the start. */
+export function portfolio(series, weights) {
+  const total = weights.reduce((s, w) => s + w, 0);
+  const { t, prices } = alignMany(series);
+  if (!(total > 0) || t.length < 2) return { t: [], returns: [], value: [] };
+  const w = weights.map(x => x / total);
+  const rets = prices.map(simpleReturns);
+  const returns = rets[0].map((_, i) => rets.reduce((s, r, k) => s + w[k] * r[i], 0));
+  const value = [1];
+  returns.forEach(r => value.push(value[value.length - 1] * (1 + r)));
+  return { t, returns, value };
+}

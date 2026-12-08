@@ -3,146 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crypto Risk Monitor | Top 30 digital assets | Harsh Raj</title>
+  <meta name="description" content="Live prices and one-year risk for the 30 largest cryptocurrencies: volatility, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations, and a portfolio builder.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Crypto Market Monitor">
-  <meta property="og:description" content="Live prices, one-year risk statistics and correlations for the 30 largest cryptocurrencies.">
+  <meta property="og:title" content="Crypto Risk Monitor: the top 30 digital assets">
+  <meta property="og:description" content="Live prices, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations and a portfolio builder for the 30 largest cryptocurrencies.">
   <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
-  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=3">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=5">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Crypto Market Monitor</title>
-  <meta name="description" content="Live prices, one-year risk statistics and correlations for the 30 largest cryptocurrencies.">
-  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="assets/style.css?v=3">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff9500'/><path d='M8 21l6-7 4 4 6-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <meta name="theme-color" content="#7B1E34">
+  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%237B1E34%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
 </head>
-<body>
-  <nav class="nav" aria-label="Main navigation">
-    <div class="wrap nav-inner">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Market Monitor</a>
-      <div class="nav-links">
-        <a href="#market">Market</a>
-        <a href="#risk-view">Risk</a>
-        <a href="#method-view">Method</a>
-        <a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">GitHub ↗</a>
-      </div>
-    </div>
-  </nav>
-
-  <header class="wrap hero">
-    <div>
-      <p class="eyebrow">Market risk · Top 30 cryptocurrencies</p>
-      <h1>Thirty coins.<br><span>One year of risk.</span></h1>
-      <p class="lede">Live prices next to a year of volatility, drawdown, and beta and correlation to Bitcoin.</p>
-    </div>
-    <span class="status" id="status" role="status"><i></i><span>Loading…</span></span>
+<body data-page="market">
+  <div class="band"><div class="wrap band-in"><span><b>RISK MONITOR</b><i>|</i>Digital assets &middot; top 30 by market value</span><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div></div>
+  <header class="wrap masthead">
+    <a class="brand" href="index.html">Harsh Raj <span>Independent research</span></a>
+    <nav aria-label="Pages"><a href="index.html" aria-current="page">Market</a><a href="coin.html">Coin detail</a><a href="risk.html">Risk</a><a href="portfolio.html">Portfolio</a><a href="method.html">Method</a><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Code</a></nav>
   </header>
 
   <main class="wrap">
+    <section class="cover" aria-labelledby="title">
+      <p class="kicker">Digital assets &middot; Market risk &middot; Updated live</p>
+      <h1 id="title">Crypto risk monitor</h1>
+      <p class="deck">Live prices for the 30 largest cryptocurrencies, with a year of risk measured the way a risk desk would: volatility, worst drawdown, Value at Risk, expected shortfall, Sharpe and Sortino ratios, and how the coins move together.</p>
+    </section>
+
     <section class="kpis" aria-label="Market summary">
-      <div class="card kpi"><span class="label">Top 30 market value</span><b id="kCap">–</b><small id="kCapSub">&nbsp;</small></div>
-      <div class="card kpi"><span class="label">24h trading volume</span><b id="kVol">–</b><small id="kVolSub">&nbsp;</small></div>
-      <div class="card kpi"><span class="label">Bitcoin's share of top 30</span><b id="kBtc">–</b><small id="kBtcSub">&nbsp;</small></div>
-      <div class="card kpi"><span class="label">Up / down over 24h</span><b id="kBreadth">–</b><small id="kBreadthSub">&nbsp;</small></div>
+      <div class="kpi"><span class="label">Top 30 market value</span><b id="kCap">–</b><small id="kCapSub">&nbsp;</small></div>
+      <div class="kpi"><span class="label">24h trading volume</span><b id="kVol">–</b><small id="kVolSub">&nbsp;</small></div>
+      <div class="kpi"><span class="label">Bitcoin's share of top 30</span><b id="kBtc">–</b><small id="kBtcSub">&nbsp;</small></div>
+      <div class="kpi"><span class="label">Up / down over 24h</span><b id="kBreadth">–</b><small id="kBreadthSub">&nbsp;</small></div>
     </section>
 
-    <section class="card market" id="market" aria-labelledby="tHead">
-      <div class="card-head">
-        <div>
-          <h2 id="tHead">The top 30</h2>
-          <p class="muted">Select a coin to see its price history and risk.</p>
-        </div>
-        <div class="tools">
-          <label class="search"><span class="sr">Search coins</span><input id="q" type="search" placeholder="Search" autocomplete="off"></label>
-          <label class="toggle"><input id="hideStable" type="checkbox"><span>Hide stablecoins &amp; wrapped</span></label>
-        </div>
-      </div>
-      <div class="table-scroll">
-        <table id="table">
-          <colgroup><col class="w-rank"><col class="w-coin"><col class="w-price"><col class="w-pct"><col class="w-pct c-7d"><col class="w-pct c-30d"><col class="w-cap c-cap"><col class="w-pct c-peak"><col class="w-spark c-spark"></colgroup>
-          <thead>
-            <tr>
-              <th data-k="rank" class="num">#</th>
-              <th data-k="name">Coin</th>
-              <th data-k="price" class="num">Price</th>
-              <th data-k="ch24" class="num">24h</th>
-              <th data-k="ch7" class="num c-7d">7d</th>
-              <th data-k="ch30" class="num c-30d">30d</th>
-              <th data-k="cap" class="num c-cap">Market value</th>
-              <th data-k="ath" class="num c-peak" title="How far the price is below its all-time high">From peak</th>
-              <th class="num c-spark">7 days</th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card detail" id="detail" aria-live="polite" aria-label="Selected coin">
-      <div class="coin-head">
-        <img id="dLogo" alt="" width="44" height="44" onerror="this.style.visibility='hidden'">
-        <div class="coin-title">
-          <h2 id="dName">–</h2>
-          <span id="dSym" class="muted"></span>
-        </div>
-        <div class="price-block">
-          <b id="dPrice">–</b>
-          <span id="dChange"></span>
-        </div>
-      </div>
-      <div class="detail-body">
-        <div class="chart-col">
-          <div class="ranges" role="group" aria-label="Chart range">
-            <button data-d="30">30D</button><button data-d="90">90D</button><button data-d="365" aria-pressed="true">1Y</button>
-          </div>
-          <div class="chart-box"><canvas id="priceChart" aria-label="Price chart"></canvas></div>
-          <p class="chart-note muted" id="chartNote"></p>
-        </div>
-        <dl class="stats" id="stats"></dl>
-      </div>
-    </section>
-
-    <div class="pair">
-      <section class="card" id="risk-view" aria-labelledby="rrHead">
-        <div class="card-head stacked">
-          <h2 id="rrHead">Risk and return, past year</h2>
-          <p class="muted">Each dot is a coin; size is market value. Further right is more volatile, higher is a better return. The line at $100 is break-even.</p>
-        </div>
-        <div class="scatter-box"><canvas id="scatter" aria-label="Risk and return scatter chart"></canvas></div>
-        <p class="empty muted" id="scatterEmpty" hidden></p>
-      </section>
-
-      <section class="card" aria-labelledby="corrHead">
-        <div class="card-head stacked">
-          <h2 id="corrHead">How the 10 largest move together</h2>
-          <p class="muted">Correlation of daily returns over the past year, from −1 (opposite) to +1 (in step).</p>
-        </div>
-        <div class="heat-scroll"><table class="heat" id="heat"></table></div>
-        <p class="empty muted" id="heatEmpty" hidden></p>
-      </section>
+    <div class="guide" aria-label="How to read the risk measures">
+      <div><b>Volatility</b><p>How much the price swings in a typical year. 60% means a one-standard-deviation year spans roughly &plusmn;60%.</p></div>
+      <div><b>VaR and expected shortfall</b><p>VaR (95%) is the daily loss beaten on only 1 day in 20. Expected shortfall is the average loss on those bad days.</p></div>
+      <div><b>Sharpe and Sortino</b><p>Return per unit of risk. Sortino counts only downside swings. Above 1 is strong; below 0 means the coin lost money.</p></div>
     </div>
 
-    <section class="card method" id="method-view" aria-labelledby="mHead">
-      <h2 id="mHead">How the numbers are calculated</h2>
-      <ul>
-        <li><b>Returns</b> use daily closing prices in US dollars. Volatility is the standard deviation of daily log returns, scaled by √365 because crypto trades every day.</li>
-        <li><b>Max drawdown</b> is the largest fall from a previous high to a later low within the period.</li>
-        <li><b>Beta and correlation</b> compare each coin's daily returns with Bitcoin's on the same days. A beta of 1.5 means the coin has typically moved 1.5% for each 1% move in Bitcoin.</li>
-        <li><b>Stablecoins</b> are coins whose price barely moves (annualised volatility under 5% over 90 days). <b>Wrapped tokens</b> such as WBTC or stETH track another coin's price. Both are left out of the risk charts.</li>
-        <li><b>Data</b>: prices, market values and rankings come live from <a href="https://coinpaprika.com" rel="noopener">CoinPaprika</a>; daily price history from the public market data of <a href="https://www.kraken.com" rel="noopener">Kraken</a>, with Coinbase and Binance.US as fallbacks. A scheduled job saves a year of history for the top 30 each day, which the page uses for the risk charts and whenever the live feeds are unavailable.</li>
-      </ul>
-      <p class="muted small">For information only, not investment advice.</p>
+    <section class="section" id="market" aria-labelledby="tHead">
+      <h2 class="rule" id="tHead">Market</h2>
+      <figure class="exhibit">
+        <figcaption><b>Exhibit 1:</b> The top 30 by market value. Select a coin for its price history and risk.</figcaption>
+        <div class="tools">
+          <label class="search"><span class="sr">Search coins</span><input id="q" type="search" placeholder="Search coins" autocomplete="off"></label>
+          <label class="toggle"><input id="hideStable" type="checkbox"><span>Hide stablecoins and wrapped tokens</span></label>
+        </div>
+        <div class="table-scroll">
+          <table id="table" class="tbl">
+            <colgroup><col class="w-rank"><col class="w-coin"><col class="w-price"><col class="w-pct"><col class="w-pct c-7d"><col class="w-pct c-30d"><col class="w-cap c-cap"><col class="w-pct c-peak"><col class="w-spark c-spark"></colgroup>
+            <thead>
+              <tr>
+                <th data-k="rank" class="num">#</th>
+                <th data-k="name">Coin</th>
+                <th data-k="price" class="num">Price</th>
+                <th data-k="ch24" class="num">24h</th>
+                <th data-k="ch7" class="num c-7d">7d</th>
+                <th data-k="ch30" class="num c-30d">30d</th>
+                <th data-k="cap" class="num c-cap">Market value</th>
+                <th data-k="ath" class="num c-peak" title="How far the price is below its all-time high">From peak</th>
+                <th class="num c-spark">7 days</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="src">Source: CoinPaprika (live prices, market value, ranking); Kraken, Coinbase and Binance.US (daily history). Select a column heading to sort.</p>
+      </figure>
+    </section>
+
+    <section class="section" aria-labelledby="exHead">
+      <h2 class="rule" id="exHead">Go further</h2>
+      <div class="explore">
+        <a href="coin.html"><b>Coin detail</b><span>Price history, rolling volatility, VaR and Sharpe for any coin.</span></a>
+        <a href="risk.html"><b>Risk</b><span>Every coin's one-year risk side by side, risk against return, and correlations.</span></a>
+        <a href="portfolio.html"><b>Portfolio builder</b><span>Mix coins and see the volatility, worst day and diversification benefit.</span></a>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap foot">
-    <span>Data: <a href="https://coinpaprika.com" rel="noopener">CoinPaprika</a> and <a href="https://www.kraken.com" rel="noopener">Kraken</a></span>
-    <a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a>
-  </footer>
+  <footer class="foot"><div class="wrap foot-in"><span><b>Harsh Raj</b> &middot; Independent research</span><span>For information only; not investment advice. Past volatility does not predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+
 
   <script src="assets/vendor/chart.umd.js"></script>
-  <script type="module" src="assets/app.js?v=20261007"></script>
+  <script type="module" src="assets/app.js?v=20261208d"></script>
 </body>
 </html>
