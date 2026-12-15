@@ -3,11 +3,13 @@
 
 export const PERIODS_PER_YEAR = 365;
 
+const validPrice = x => Number.isFinite(x) && x > 0;
+
 export function logReturns(prices) {
   const out = [];
   for (let i = 1; i < prices.length; i++) {
     const a = prices[i - 1], b = prices[i];
-    if (a > 0 && b > 0) out.push(Math.log(b / a));
+    if (validPrice(a) && validPrice(b)) out.push(Math.log(b / a));
   }
   return out;
 }
@@ -75,10 +77,20 @@ export function beta(assetReturns, marketReturns) {
   return varm ? cov / varm : NaN;
 }
 
-/** Correlation and beta of two {t, p} series, computed on the log returns of shared dates. */
+/** Pair returns only when the same adjacent endpoints are valid in both series. */
 export function versus(asset, benchmark) {
-  const [pa, pb] = align(asset, benchmark);
-  const ra = logReturns(pa), rb = logReturns(pb);
+  const index = new Map(benchmark.t.map((t, i) => [t, i]));
+  const ra = [], rb = [];
+  for (let i = 1; i < asset.t.length; i++) {
+    const start = asset.t[i - 1], end = asset.t[i], j = index.get(end);
+    if (!(j > 0) || benchmark.t[j - 1] !== start || start === end) continue;
+    // A shared gap in the UTC calendar is still a multi-day return.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(end) && Date.parse(end) - Date.parse(start) !== 86400000) continue;
+    const a0 = asset.p[i - 1], a1 = asset.p[i], b0 = benchmark.p[j - 1], b1 = benchmark.p[j];
+    if (![a0, a1, b0, b1].every(validPrice)) continue;
+    ra.push(Math.log(a1 / a0));
+    rb.push(Math.log(b1 / b0));
+  }
   return { correlation: correlation(ra, rb), beta: beta(ra, rb), days: ra.length };
 }
 
@@ -157,8 +169,13 @@ export function sortino(returns, rf = 0) {
 
 /** Annualised volatility over a trailing window, one value per price (null until the window is full). */
 export function rollingVol(prices, window = 30) {
-  const r = logReturns(prices);
-  return prices.map((_, i) => (i < window ? null : stdev(r.slice(i - window, i)) * Math.sqrt(PERIODS_PER_YEAR)));
+  if (!Number.isInteger(window) || window < 2) throw new RangeError('Need at least two returns');
+  // Keep gaps in place. Compacting the returns first can pull future data into this window.
+  return prices.map((_, i) => {
+    if (i < window) return null;
+    const returns = logReturns(prices.slice(i - window, i + 1));
+    return returns.length === window ? stdev(returns) * Math.sqrt(PERIODS_PER_YEAR) : null;
+  });
 }
 
 // ---------------------------------------------------------------- portfolios
