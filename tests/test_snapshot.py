@@ -146,3 +146,17 @@ def test_missing_assets_get_their_own_short_history():
     assert series['wbtc-wrapped-bitcoin']['p'][-1] == 68
     assert series['leo-leo-token']['p'][-1] == 48
     assert series['btc-bitcoin']['source'] == 'Kraken'
+
+
+def test_peg_ids_match_browser_and_ignore_price():
+    import subprocess
+
+    root = Path(__file__).resolve().parent.parent
+    ids = subprocess.check_output([
+        "node", "--input-type=module", "-e",
+        "import {USD_PEGS} from './assets/sources.js'; console.log(JSON.stringify([...USD_PEGS]))",
+    ], cwd=root, text=True)
+    assert set(json.loads(ids)) == snapshot.USD_PEGS
+    for cid in snapshot.USD_PEGS:
+        assert snapshot.from_paprika(ticker(cid, "USD", 1, 0.72, -28, -28))["kind"] == "stable"
+    assert snapshot.from_paprika(ticker("other-token", "USDT", 1, 1, 0, 0))["kind"] == "coin"

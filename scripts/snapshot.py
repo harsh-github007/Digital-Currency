@@ -36,6 +36,9 @@ WRAPPED = {
     "steth-lido-staked-ether": "ETH", "wsteth-wrapped-liquid-staked-ether-20": "ETH", "weeth-wrapped-eeth": "ETH",
     "wbeth-wrapped-beacon-eth": "ETH", "weth-weth": "ETH", "wbtc-wrapped-bitcoin": "BTC", "cbbtc-coinbase-wrapped-btc": "BTC",
 }
+USD_PEGS = {
+    "usdt-tether", "usdc-usd-coin", "usds-usds", "usde-ethena-usde", "dai-dai",
+}
 KRAKEN_NAMES = {"BTC": "XBT", "DOGE": "XDG"}
 
 
@@ -78,7 +81,7 @@ def from_paprika(c):
     pct = lambda x: None if x is None else x / 100
     if c["id"] in WRAPPED:
         kind = "wrapped"
-    elif 0.97 < q["price"] < 1.03 and all(q.get(k) is not None and abs(q[k]) < 1 for k in ("percent_change_7d", "percent_change_24h")):
+    elif c["id"] in USD_PEGS:
         kind = "stable"
     else:
         kind = "coin"

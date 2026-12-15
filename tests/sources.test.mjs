@@ -88,3 +88,8 @@ test('ID-based history omits the current UTC day and preserves a flat series',as
   assert.deepEqual(week(short).p,Array(8).fill(1));
   assert.equal(week(short).end,'2026-12-13');
 });
+
+test('depegs stay classified and a quiet dollar price or matching ticker is insufficient', () => {
+  assert.equal(fromPaprika(tick('usdc-usd-coin', 'USDC', 0.75, -25, -20)).kind, 'stable');
+  assert.equal(fromPaprika(tick('other-token', 'USDC', 1, 0, 0)).kind, 'coin');
+});
