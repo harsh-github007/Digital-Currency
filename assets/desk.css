@@ -1,0 +1,276 @@
+:root{--bg:#fcfbf8;--surface:#f7f5f2;--ink:#202130;--navy:#202130;--grey:#474553;--muted:#676372;--line:#dad6d1;--accent:#215575;--up:#087566;--light:#f2f0ea}
+.wrap{width:min(1190px,92%)}
+.masthead{display:flex;gap:25px;align-items:center;padding:16px 0;border-bottom:1px solid #2d2938}
+.masthead .brand{gap:9px;letter-spacing:-.04em;font:650 19px var(--sans)}
+.brand svg{width:30px;height:30px}
+.masthead nav{margin:auto;gap:12px}
+.masthead nav a,.masthead nav a:last-child{display:block;padding:6px 7px;border-width:2px}
+.utility{order:3}
+#how{border:0;color:var(--grey);padding:5px;text-decoration:underline;text-underline-offset:4px}
+.opening{display:flex;align-items:flex-end;justify-content:space-between;padding:31px 0 21px;gap:20px}
+.opening h1{font:normal clamp(38px,4vw,59px)/1.07 Georgia,serif;letter-spacing:-.055em}
+.opening p{max-width:61ch;margin:11px 0 0;line-height:1.45;color:var(--grey)}
+.opening a{background:var(--bg);padding:7px 12px;font-size:13px;margin-right:16px;text-decoration:none}
+#miningStatus{margin:0 0 23px;padding:10px 0;border-block:1px solid var(--line);font:12px/1.5 var(--mono)}
+.settings{background:none;border-radius:0;padding:0 22px 0 0;border-right:1px solid var(--line)}
+.settings-head h2,.model h2,h2.rule{font:600 21px/1.3 var(--sans);letter-spacing:-.035em}
+.settings summary{font-weight:500;color:var(--ink)}
+.settings details label{font-weight:450}
+.settings input{height:15px}
+.case select{background:none;border:1px solid #c3cbd1}
+.model .decision{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.decision h2{margin:0;font-size:clamp(19px,2vw,25px)}
+.decision span{color:var(--muted);font:12px var(--mono);white-space:nowrap}
+.schematic{margin:13px 0 8px;background:radial-gradient(#ccc6db85 .8px,transparent 1px) center/14px 14px,#f0f4f5;border-radius:0;color:var(--ink);padding:16px}
+.schematic figcaption{position:absolute;clip-path:inset(50%)}
+.schematic .wireframe{stroke:#27485d}
+.schematic text{fill:#27485d}
+#rig path:first-child{fill:#fff}
+.flow{color:#677782}.flow.on{color:#006f5b}.flow text{fill:currentColor}
+.dispatch-output{color:#374e5c;border-color:#dad4e5;font-size:12px}
+.reading{border:none;background:none;padding:4px 0;color:var(--grey);margin:8px 0 17px}
+.kpis{padding:14px 0;border-color:var(--line)}
+.model .kpi{padding:0 16px}
+.kpi .label{font:500 13px var(--sans);color:var(--grey)}
+.kpi b{font:560 27px var(--sans);letter-spacing:-.045em;margin:4px 0}
+.kpi small{color:var(--muted)}
+.foot{background:#1e3545}
+@media(max-width:990px){
+.masthead{flex-wrap:wrap;gap:10px}.utility{margin-left:auto}.masthead nav{width:100%;justify-content:space-between;order:4;gap:4px}
+.opening p{max-width:51%}
+}
+@media(max-width:800px){
+.mining-grid{grid-template-columns:100%}.settings{padding:0;border:0}.settings details{padding:9px 0}.opening{display:block;background:none;padding:16px 0}.opening p{max-width:none}.opening a{display:inline-block;padding:8px 0 0}.masthead nav{justify-content:center}.masthead nav a,.masthead nav a:last-child{padding:5px 7px;font-size:13px}.masthead{padding:12px 0}.model .kpi{padding:7px 0}.model .kpis{gap:6px}.schematic{padding:10px}.dispatch-output{font-size:11px}
+}
+
+/* Market front page */
+.market-lead{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:32px;padding:23px 0;border-block:1px solid var(--line)}
+.price-history{min-width:0;margin:0}
+.price-head,.summary-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.price-head b,.summary-head h2{font:600 18px/1.3 var(--sans);margin:0;letter-spacing:-.025em}
+.price-head b+span,#durationInk{margin-left:6px;color:var(--muted);font-size:13px}
+.quote{display:flex;align-items:baseline;margin-top:4px}
+.quote strong{font:570 33px/1.25 var(--sans);letter-spacing:-.04em;margin-right:13px}
+#periodReturn{font-size:15px;font-weight:600}
+#periods{display:flex;gap:4px}
+#periods button{border:0;border-bottom:2px solid transparent;background:none;font:550 13px var(--sans);color:var(--grey);padding:7px 11px}
+#periods button:hover{background:#f2edf8}
+#periods button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.price-history .plot{height:158px;margin:12px 0 10px}
+#focusNote{color:var(--muted);font:11px/1.5 var(--mono)}
+.market-summary{border-left:1px solid var(--line);padding-left:31px}
+.market-summary .status{color:var(--grey);font:12px var(--sans)}
+.market-summary .kpis{grid-template-columns:1fr 1fr;margin:12px 0 0;padding:0;border:0;gap:0 18px}
+.market-summary .kpi{padding:15px 0;border:0;border-top:1px solid var(--line)}
+.market-summary .kpi b{font-size:30px}
+.market-summary .kpi small{line-height:1.4}
+body[data-page=market] .desk-brief{background:#eef2f3;margin:0;padding:12px 16px}
+.desk-brief span{font:18px Georgia,serif}
+.desk-brief em{font-size:13px}
+#market h2.rule{margin-bottom:7px}
+#market figcaption{color:var(--muted);font-size:13px}
+#market .tools{margin:12px 0}
+#market .search input{border-radius:3px}
+#market .tbl tbody tr[aria-selected=true]{background:#eaf1f4}
+#market .toggle input{accent-color:var(--accent)}
+@media(max-width:990px){
+  .market-lead{gap:18px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .market-summary{padding-left:18px}
+  .market-summary .kpi b{font-size:24px}
+  #periods button{padding:7px}
+}
+@media(max-width:800px){
+  .market-lead{display:block;padding:16px 0 6px}
+  .market-summary{border-left:none;border-top:1px solid var(--line);padding:16px 0 0;margin-top:16px}
+  .market-summary .kpi{padding:10px 0}
+  .market-summary .kpi .label{font-size:12px}
+  .market-summary .kpi small{font-size:11px}
+  .price-history .plot{height:135px}
+  .quote strong{font-size:28px}
+  .desk-brief span{width:100%;order:3}
+  .desk-brief em{margin-left:auto}
+  .opening p{font-size:14px;margin-top:6px}
+}
+
+/* Technical illustrations and portfolio controls */
+.cover .research-more{margin-top:9px;display:inline-block;font-size:14px;font-weight:550}
+.sketch{position:absolute;right:1%;top:50%;width:38%;transform:translateY(-52%);background:radial-gradient(#55738733 .85px,transparent 1px) center/14px 14px;pointer-events:none}
+.sketch svg{width:100%;display:block;overflow:visible}
+.sketch text{font:18px "Bradley Hand","Chalkboard SE","Segoe Print",cursive;font-style:italic}
+.sketch .fan{transform-origin:0 0}
+#portfolio{margin-top:12px}
+.pf-layout{grid-template-columns:minmax(381px, .86fr) minmax(0,1.52fr);gap:20px}
+.pf-controls,.pf-results{padding:0;min-width:0}
+.pf-controls h2,.pf-results figcaption{font:640 22px/1.22 var(--sans);letter-spacing:-.036em;color:var(--ink);margin:0 0 17px}
+.pf-results figcaption{margin-bottom:3px}
+.presets{grid-template-columns:1fr 1fr;gap:8px}
+.presets button{border:1px solid var(--line);color:var(--ink);border-radius:3px;background:#fff;font:560 13px/1.3 var(--sans);padding:10px 5px;min-height:41px}
+.pf-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.pf-inputs label{font:550 12px var(--sans);color:var(--grey)}
+.pf-inputs input{display:block;margin-top:7px;width:100%;padding:10px 11px;font-size:16px;font-weight:560}
+.weights-scroll{max-height:379px;scrollbar-width:thin}
+#pfWeights :is(td,th){padding:8px 6px;font-size:12px}
+#pfWeights input{font-size:14px;width:64px;padding:6px 5px}
+#pfWeights .coin-name{font-size:13px;max-width:12ch;overflow:hidden;text-overflow:ellipsis}
+#pfWeights tr:has(input:not(:placeholder-shown)){background:#e7f0f4}
+#pfWeights input:not(:placeholder-shown){color:var(--accent);font-weight:600}
+#pfTotal{font-size:14px;text-align:left}
+#pfWindow{font-size:13px;color:var(--muted)}
+#valuation{display:flex;gap:25px;align-items:center;margin:17px 0 0;flex-wrap:wrap}
+#valuation dt,.pf-stats dt{font:500 13px var(--sans);color:var(--muted)}
+#valuation dd{font:600 20px/1.2 var(--sans);letter-spacing:-.035em;margin:3px 0 0}
+#valuation div:first-child dd{font-size:36px;letter-spacing:-.055em;color:var(--ink)}
+#valuation div+div{border-left:1px solid var(--line);padding-left:23px}
+.pf-results .chart-box{height:clamp(245px,31vh,328px);margin:8px 0 18px}
+.pf-results .risk-tools{border-block:1px solid var(--line);background:transparent;border-radius:0;margin:8px 0 4px;padding:13px 0;justify-content:space-between}
+button#pfDownload{font-size:13px;padding:8px 15px}
+.pf-stats{grid-template-columns:repeat(3,minmax(0,1fr));border:0}
+.pf-stats>div:nth-child(n){padding:12px 6px 10px 0;border:0}
+.pf-stats dd{font:600 clamp(15px,1.38vw,20px)/1.25 var(--sans);letter-spacing:-.035em;margin-top:5px}
+.pf-bar i,.pf-bar em{border-radius:1px;transform-origin:left}
+#portfolio{padding-top:0}
+#pfHead a{display:none;float:right;font-size:14px;letter-spacing:0;margin:3px 0}
+#performance{scroll-margin-top:12px}
+
+:root{--grey:#394c59;--muted:#526472;--ink:#172e3d;--navy:#172e3d;--line:#d3d9da;--wine-tint:#e9f0f3;--down:#aa3540}
+a:hover{color:#123349}
+.opening{position:relative;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:0;min-height:177px;padding:15px 38% 20px 0}
+.opening{border-bottom:1px solid var(--line)}
+.market-lead,#miningStatus{border-top:none}
+
+.manuscript .opening h1{font:400 clamp(36px,3.9vw,54px)/1.08 Georgia,serif;letter-spacing:-.048em}
+.deck,.opening p{margin:9px 0 0;max-width:63ch;color:var(--grey);font-size:15px;line-height:1.5}
+.opening a{display:inline-block;padding:0;margin:11px 0 0;font:550 14px var(--sans);text-decoration:underline;text-underline-offset:4px}
+.sketch{width:min(35%,390px);right:2%}
+.sketch text{font:italic 17px Georgia,serif}
+.experiment h2{font:600 clamp(22px,2vw,29px)/1.2 var(--sans);letter-spacing:-.03em}
+.evidence figure,.evidence aside{border:0;border-radius:0;box-shadow:none}
+.evidence figure{background:none;padding-left:0}
+.evidence aside{background:var(--light);color:var(--ink);border-left:2px solid var(--accent)}
+.evidence aside .kicker,.evidence aside a{color:var(--accent)}
+.evidence aside p{color:var(--grey)}
+.research .kpi b{font:560 26px var(--sans)}
+.kpi small{display:block}
+.tbl tbody tr[aria-selected=true]{background:var(--wine-tint)}
+.usage{border:1px solid var(--line);border-radius:3px;box-shadow:none}
+.usage::backdrop{background:#13273366;backdrop-filter:none}
+.primary:hover,button#pfDownload:hover{background:#173b51}
+button,.primary,button#pfDownload,#export,.ranges,.ranges button,.risk-tools,.abstract,.equation,.explore a{border-radius:3px}
+.pf-layout{gap:28px}
+.pf-controls{border-right:1px solid var(--line);padding-right:23px}
+.pf-inputs input,.weights input{border:1px solid #c3cbd1;border-radius:3px}
+#portfolio{margin-top:25px}
+#pfBreakdown,.reading,.note,.equation{background:#eef2f3;color:var(--ink);padding:14px 16px;border:0;border-left:2px solid var(--accent)}
+#pfBreakdown h3{font:600 17px var(--sans)}
+.pf-bar i{background:#d5dfe4}
+.schematic .flow.on .pulse{stroke:#4a9777}
+@media(max-width:1080px){
+  .pf-layout{gap:18px;grid-template-columns:355px minmax(0,1fr)}
+  .pf-controls{padding-right:14px}
+  .pf-stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:880px){
+  .pf-layout{grid-template-columns:100%}
+  .pf-controls{border:none;padding:0}
+  #pfHead a{display:inline-block}
+  .weights-scroll{max-height:230px}
+}
+@media(max-width:700px){
+  .opening{display:block;min-height:0;padding:14px 0 10px}
+  .opening p{max-width:none}
+  .sketch{position:static;transform:none;margin:9px auto 0;width:min(100%,285px)}
+
+  .opening h1,.manuscript .opening h1{font-size:34px}
+  .research .kpi b{font-size:22px}
+  .paper-actions .primary{font-size:12px;padding:8px}
+  .pf-stats{grid-template-columns:1fr 1fr}
+  .pf-results .risk-tools{gap:9px}
+  button#pfDownload{padding:8px 10px;font-size:12px}
+  .pf-results .chart-box{height:230px}
+  #pfWeights :is(td,th){padding:7px 4px}
+  #pfWeights .coin img{display:none}
+  .pf-inputs input,#pfWeights input{font-size:16px}
+  #valuation div:first-child dd{font-size:30px}
+  #valuation{gap:14px}
+  .pf-stats dd{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .sketch .trace{stroke-dasharray:1;animation:sketchIn 1.12s cubic-bezier(.2,.6,.24,1) both}
+  html:not(.still) .sketch .float{animation:drift 3.2s ease-in-out 1}
+  html:not(.still) .sketch .fan{animation:spin 3s ease-out 1}
+  html:not(.still) .sketch text,html:not(.still) .pf-layout>*{animation:unveil .44s ease-out both}
+  html:not(.still) .sketch text{animation-delay:.34s}
+  html:not(.still) .pf-bar em{animation:stretch .58s cubic-bezier(.2,.65,.35,1) both}
+}
+@keyframes stretch{from{scale:0 1}}
+@keyframes unveil{from{opacity:0;translate:0 5px}}
+@keyframes sketchIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes drift{50%{transform:translateY(-4px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.still *,.still *::after,.still *::before{animation:none!important;transition:none!important}
+@media print{.sketch,.feed{display:none}}
+
+/* Shared opening and section rules */
+.page-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 21px;margin-top:11px}
+.page-links a{margin:0}
+.page-links .status{color:var(--muted);font:12px var(--sans)}
+.page-links .status i{width:6px;height:6px}
+.manuscript{max-width:1190px}
+.manuscript .opening h1{max-width:29ch}
+.manuscript .abstract{background:#eef2f3;border-color:var(--accent)}
+.paper-grid article p,.paper-grid article li{color:var(--grey)}
+.paper-grid h2,#resultTitle,.methods-grid h3{color:var(--ink)}
+#experiments{padding-top:6px}
+.research .evidence aside{background:#eef2f3}
+.research #metrics .kpi{min-width:0}
+@media(max-width:700px){
+  .page-links{gap:7px 13px}
+  .page-links .status{font-size:11px}
+  .research #metrics .kpi b{font-size:21px}
+}
+@media print{.page-links{display:none}}
+
+/* Portfolio comparison */
+.pf-inputs select,.budget-line input,.custom-mix label input{display:block;width:100%;border:1px solid #c3cbd1;background:white;border-radius:3px;min-width:0;padding:10px;font:550 16px var(--sans)}
+.pf-inputs select,.pf-inputs input{height:42px;margin-top:7px}
+.sizing{border-block:1px solid var(--line);padding:16px 0 12px}
+.sizing label,.custom-mix label{font:550 13px var(--sans);display:block}
+.sizing output{float:right;font-size:16px;color:var(--accent)}
+.budget-line{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:7px}
+#pfFit{padding:9px 16px;background:var(--accent);border:0;color:white;font:600 14px var(--sans)}
+#pfFit:disabled,.compare-tools button:disabled{opacity:.55;cursor:default}
+#pfCash{width:100%;margin:9px 0 0;accent-color:var(--accent)}
+#pfSuggestion,#pfSplit,.compare-tools,#pfBudgetResult{font:13px/1.55 var(--sans);color:var(--grey);margin:9px 0 15px}
+#pfSplit{margin:4px 0}
+.custom-mix{margin:15px 0}
+.custom-mix summary{font-size:14px}
+.custom-mix label{margin:12px 0}
+.custom-mix label input{margin-top:6px}
+.compare-tools{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px;margin:6px 0}
+#pfBaseLabel{margin-right:auto}
+.compare-tools button{background:none;border:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:3px 0;font-weight:550}
+.diff-table{border-collapse:collapse;width:100%;font-size:14px}
+.diff-table :is(th,td){text-align:right;padding:8px 5px;border-bottom:1px solid var(--line)}
+.diff-table th:first-child{text-align:left;padding-left:0;font-weight:500}
+.diff-table thead{font-size:12px;color:var(--muted)}
+.diff-table td:nth-child(3){font-weight:620;background:#edf2f4}
+#pfBudgetResult{padding:11px 14px;border-left:2px solid var(--accent);background:#edf2f4}
+#valuation{margin:15px 0 0}
+#valuation div+div dd{font-size:22px}
+#performance .chart-box{height:220px}
+@media(max-width:680px){
+  .diff-table{font-size:12px}
+  .diff-table :is(th,td){padding:8px 2px;overflow-wrap:anywhere}
+  .diff-table thead{font-size:11px}
+  #valuation{gap:8px}
+  #valuation div+div{padding-left:8px}
+  #valuation div+div dd{font-size:16px}
+  #valuation div:first-child dd{font-size:23px}
+  #valuation dt{font-size:11px}
+  .pf-results .risk-tools{gap:5px;justify-content:space-between}
+}
+#pfHoldings{font-size:13px;margin:8px 0}
+.sizing label[for=pfCash]{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;align-items:baseline}
+#performance .chart-box{overflow:hidden}
+.startup-notice{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:12px 16px;background:#fff3de;color:#563810}
+.startup-notice button{color:white;background:var(--navy);padding:8px 14px;border:none}

@@ -1,0 +1,170 @@
+\documentclass[pdflatex,sn-mathphys,Numbered]{sn-jnl}
+\usepackage{xcolor,graphicx,manyfoot,textcomp,amsmath,amssymb,booktabs,xurl}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\title[Bitcoin mining costs and risk forecasts]{Does the cost of mining help forecast Bitcoin returns?}
+\author{\fnm{Anonymous} \sur{Author}}
+\abstract{We test whether the gap between Bitcoin prices and estimated production costs improves monthly forecasts. Across 51 expanding-window predictions, all seven cost specifications increased squared forecast error relative to the historical mean. The central specification increased error by 4.93\%. A paired block interval for the loss difference includes zero. We also examine the operating value of pausing mining and compare forecasts of volatility, extreme losses and market stress. Exponential weighting gave the lowest variance loss in the one-year test. A shorter cross-asset study examines concentration and portfolio turnover.}
+\keywords{Bitcoin, production costs, forecast evaluation, volatility, tail risk, asset allocation}
+\maketitle
+
+
+\section{Production costs and future returns}
+
+Hayes's production-cost study~\cite{r1} motivates a narrower forecasting question. If Bitcoin trades above the modeled full cost of production, does that gap contain information about its next monthly log return? Price can also attract miners and change difficulty. Predictive association cannot establish which mechanism came first.
+
+\subsection{Data and construction}
+
+We combine daily BTC prices, block counts, issuance and transaction fees from Coin Metrics~\cite{r2} with Blockchain.com difficulty~\cite{r3} and monthly EIA industrial retail electricity prices~\cite{r4}. January 2018 through April 2026 yields 100 complete months. Missing difficulty values on November 13--15, 2025 leave 3,039 usable production days. All price observations are preserved.
+
+Normalize to one TH/s running continuously. Let D be daily difficulty and B be actual issuance plus user fees per block in BTC. With a 2\% pool charge the expected daily net output is approximately
+
+\begin{equation}
+q_d=\frac{86{,}400\cdot10^{12}\cdot B_d\cdot0.98}{2^{32}D_d}.
+\end{equation}
+
+The approximation follows the difficulty convention~\cite{r5}. Rewards vary with fees and actual issuance, including historical halvings. Average q across valid days in a month. E is a tariff in dollars per kWh three months earlier, J is joules per TH, and A is equipment cost per TH/s. Let a = 0.08 / (1 $-$ $1.08^{-3}$) be the annual capital recovery factor.
+
+\begin{equation}
+C_t=\frac{24\cdot1.12\,J_t E_{t-3}/1000+0.001+aA_t/365}{\overline{q}_t}.
+\end{equation}
+
+Starting in January 2018, J begins at 90 and declines by 18\% annually in the central case. A starts at \$35 and declines 10\% annually. Fractional years apply monthly. The \$0.001 term is daily overhead. These technology curves, facility multiplier and energy shares are assumptions. The Cambridge electricity methodology~\cite{r6} discusses uncertainty in hardware mix. Retail tariffs are proxies for private contracts.
+
+We assign 50\%, 30\% and 20\% of electricity consumption to Texas, Washington and New York. These illustrative shares describe a three-state fleet. Equal treatment of each state with a median answers a different question. A global estimate would require geographically representative mining energy shares and contracts.
+
+\subsection{Forecast protocol}
+
+\begin{equation}
+r_{t+1}=\alpha+\beta\log(P_t/C_t)+\varepsilon_{t+1}.
+\end{equation}
+
+Fit ordinary least squares on the first 48 completed predictor--outcome pairs, then extend the training set one month at a time. The first predicted return is February 2022. Each benchmark uses the same available returns. $R^2$ below is 1 minus model squared error divided by benchmark squared error, summed over the 51 later months.
+
+\begin{table}[htbp]
+\caption{Monthly out-of-sample forecast results relative to the expanding mean. All specifications use 51 forecasts.}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Power assumption & Annual efficiency gain & Test $R^2$\\
+\midrule
+Three-state blend & 12\% & $-$8.31\%\\
+Three-state blend & 18\% & $-$4.93\%\\
+Three-state blend & 24\% & $-$1.74\%\\
+Texas & 18\% & $-$3.17\%\\
+Washington & 18\% & $-$6.59\%\\
+New York & 18\% & $-$6.83\%\\
+Three-state median & 18\% & $-$5.08\%\\
+\botrule
+\end{tabular}
+\end{table}
+
+The blend's central monthly root mean squared error was 15.83\%, compared with 15.45\% for the expanding mean and 15.36\% for zero. A 3,000-draw circular block bootstrap, sampling six consecutive months of paired squared-error differences, gives a descriptive 95\% interval of [$-$0.00167, 0.00423] in squared log returns. This resamples fixed forecasts without re-estimating coefficients. The result is inconclusive about a population advantage.
+
+Historical revisions may remain despite the publication lag. The experiment lacks real-time vintages, facility-level hardware purchases and contract tariffs. The seven variants share outcomes and are dependent. Their ranking is exploratory.
+
+\section{The option to pause}
+
+Following the operating-option interpretation of Yaish and Zohar~\cite{r7}, consider a separate two-site simulation with editable site parameters. Each monthly decision uses only prices observed at the start of that month. Both policies incur the same daily capital charge K. If daily revenue R falls below avoidable costs V, pausing saves V $-$ R.
+
+\begin{equation}
+\Delta PV=\frac{365}{12}\sum_{m=1}^{12}\frac{\sum_i\max(V_{im}-R_{im},0)}{(1+r)^{m/12}}.
+\end{equation}
+
+We sample 2,500 paired paths, with BTC following geometric Brownian motion. A common log power shock X follows $dX=-\kappa X\,dt+\sigma\,dW$. The exact Gaussian transition is used. Multiplying each site's trend by exp[X $-$ Var(X)/2] preserves its mean. Price and power shocks have adjustable correlation.
+
+Difficulty evolves around its compound growth trend with a separate lognormal shock. An optional competition parameter adds $\lambda\tanh(\log(\text{revenue}/\text{avoidable cost}))$ to the following month's annualized log drift. This heuristic feedback illustrates entry and exit pressure. It does not solve a market-clearing equilibrium. First-month inputs are known. Capital and hardware are fixed for one year, with zero start-up costs. Central differences use identical shocks.
+
+Operating flexibility cannot underperform compulsory operation in this frictionless setup. A positive gain can accompany a loss after capital costs. Results are physical scenarios, without a replication argument or risk-neutral BTC valuation.
+
+\section{Volatility forecasts}
+
+Use daily BTC log returns in percentage points. Estimation spans May 25, 2022 to May 23, 2025. The next 365 days end on May 23, 2026. Assume zero conditional mean. Initialize variance from the first 30 squared returns and omit those observations from the Gaussian quasi-likelihood. Fit once, freeze parameters and update states each day using only previous returns.
+
+\begin{equation}
+\begin{aligned}
+h_{t+1}&=\omega+\alpha r_t^2+\beta h_t &&\text{(GARCH)},\\
+\log h_{t+1}&=\omega+\beta\log h_t+\alpha(|z_t|-\sqrt{2/\pi})+\gamma z_t &&\text{(EGARCH)},\\
+z_t&=r_t/\sqrt{h_t},\quad \mathrm{QLIKE}=T^{-1}\sum_t(\log h_t+r_t^2/h_t).
+\end{aligned}
+\end{equation}
+
+GARCH gives ($\omega$, $\alpha$, $\beta$) = (1.6822, 0.1371, 0.6188). EGARCH gives ($\omega$, $\alpha$, $\beta$, $\gamma$) = (0.4966, 0.3129, 0.7503, $-$0.0460), with log variance clipped to $\pm$12 for numerical stability. EWMA uses 0.94 decay. The rolling benchmark averages 30 squared returns. Lower QLIKE is better within this sample.
+
+EWMA scored 2.4764, EGARCH 2.4867, GARCH 2.5019 and rolling variance 2.5422. Daily squared returns are a noisy volatility proxy. We did not test whether minor performance differences persist across other years.
+
+\subsection{Separate stochastic volatility scenario}
+
+A Heston-style diffusion~\cite{r8} uses a 14-day annualized realized variance proxy and full-truncation Euler steps. An AR(1) fit on the full 1,460-day window supplies mean reversion and long-run variance. Standardized residuals supply volatility of variance and shock correlation. Overlapping observations bias these estimates. The 8,000 simulated paths have zero price drift. They illustrate 30-day dispersion after the sample and do not enter the comparison above.
+
+\section{Extreme losses and co-movement}
+
+On 3,795 training returns starting in January 2015, fit a generalized Pareto distribution to simple losses above u, with location zero for excesses. Following the extreme-value approach~\cite{r9}, let p be the empirical exceedance rate, $\xi$ the shape and $\sigma$ the scale.
+
+\begin{equation}
+\begin{aligned}
+\mathrm{VaR}(c)&=u+\frac{\sigma}{\xi}\left[\left(\frac{p}{1-c}\right)^\xi-1\right],\\
+\mathrm{ES}(c)&=\mathrm{VaR}(c)+\frac{\sigma+\xi(\mathrm{VaR}(c)-u)}{1-\xi}.
+\end{aligned}
+\end{equation}
+
+Use the logarithmic limit at $\xi$ = 0. ES requires $\xi$ below one. At the 95th threshold, 190 excesses gave $\xi$ = 0.1085, 99\% VaR of 10.09\% and ES of 13.58\%. The fitted and empirical VaRs each had one strict breach in the 365-day test. Extreme quantiles are weakly identified here.
+
+The shorter eight-asset panel below supplies a separate BTC/ETH study. Transform training Kendall $\tau$ into $\rho=\sin(\pi\tau/2)$. Simulate 100,000 bivariate Gaussian and five-degree Student t copula pairs. The joint 5\% probability was 3.26\% versus 3.61\%, compared with five joint breaches of fixed training cutoffs in 120 days. Marginal shifts complicate comparisons.
+
+\section{Filtering stress states}
+
+Estimate a two-state hidden Markov model with zero-mean Gaussian emissions using 65 expectation-maximization iterations on the same 1,095-day variance training window. Afterward, forward filtering updates state probabilities at each close. The next forecast uses the transition matrix before observing the next return.
+
+The low and high states correspond to annualized volatility of 23.3\% and 74.7\%. The one-step variance QLIKE was 2.5912. Separately, binary segmentation of the test window found a break on September 25, 2025 by minimizing segment length times log mean squared return. Splits require 30 observations per side and an improvement above 3 log(365). This retrospective rule uses later data and cannot issue live alerts.
+
+\section{Market factors}
+
+For BTC, ETH, SOL, XRP, BNB, LINK, ADA and DOGE, the archived market snapshot gives 364 shared daily returns ending December 12, 2026. Freeze the first 244 observations' means, standard deviations and correlation eigenvectors. Project the final 120 standardized observations onto those directions. Resolve arbitrary signs with a nonnegative BTC loading.
+
+The first eigenvector captured 85.43\% of training variance and 83.07\% of test squared projections. Network edges use training correlations. The sample is selected retrospectively and contains no protection against survivorship bias.
+
+\section{Allocation after costs}
+
+Estimate annualized sample means $\mu$ and covariance $\Sigma$ on the 244 training returns. Freeze target weights. For Markowitz maximize $w^\top\mu$ $-$ 1.5 $w^\top\Sigma w$. The robust alternative subtracts 0.5$\sqrt{w^\top\Sigma w}$. Minimum variance minimizes $w^\top\Sigma w$. These portfolios and the Bayesian portfolio are long-only, fully invested and capped at 45\% per asset.
+
+For Black--Litterman~\cite{r10} use equilibrium prior $3\Sigma w_e$ for equal weights, $\tau$ = 0.05 and a single assumed annual BTC minus ETH outperformance view of five percentage points with uncertainty equal to its prior variance. Risk parity solves the uncapped positive log-barrier problem and normalizes the solution. The sixth portfolio holds equal weights.
+
+Each day, charge 0, 10 or 50 basis points on half the absolute difference between drifted and target weights. At 10 bp, equal weights lost 24.57\% over the holdout. Minimum variance lost 25.34\% with lower annualized volatility. Robust and Markowitz landed on the same constrained solution. Costs omit spreads beyond the modeled rate, entry and liquidation. A short test and a subjective view limit generalization.
+
+\section{Data and limitations}
+
+The archive uses Coin Metrics Community Data~\cite{r2} under CC BY-NC 4.0~\cite{r11}, with dates and fields selected and values rounded, merged with Blockchain.com difficulty~\cite{r3} and EIA retail electricity sales~\cite{r4}. The separate cross-asset panel comes from the project's December 13 snapshot, excluding the unfinished UTC candle.
+
+All scores refer to archived samples. Model selection and historical revisions make these retrospective experiments. The local repository includes the input tables, Python estimators, fixed seeds and test code. See the README for reproduction commands. This work is independent research and provides no investment recommendation.
+
+\section{Conclusion}
+For this sample, the mining-cost gap failed to improve monthly return forecasts. The option to suspend production answers a different question. It measures the cash a miner can save when revenue falls below avoidable costs. Estimating either quantity for a specific operator requires site-level tariffs and equipment histories. Longer validation windows and data vintages available at each forecast date would help assess stability.
+\backmatter
+\begin{thebibliography}{99}
+
+\bibitem{r1} Hayes, A.S. Cryptocurrency value formation: An empirical study leading to a cost of production model for valuing bitcoin. Telematics and Informatics (2017). \url{https://www.sciencedirect.com/science/article/pii/S0736585315301118}
+
+\bibitem{r2} Coin Metrics. Community Data, Bitcoin daily series. \url{https://github.com/coinmetrics/data}
+
+\bibitem{r3} Blockchain.com. Bitcoin network difficulty. \url{https://www.blockchain.com/explorer/charts/difficulty}
+
+\bibitem{r4} U.S. Energy Information Administration. Electricity retail sales, industrial sector. \url{https://www.eia.gov/opendata/browser/electricity/retail-sales}
+
+\bibitem{r5} Bitcoin Wiki. Difficulty and expected work. \url{https://en.bitcoin.it/wiki/Difficulty}
+
+\bibitem{r6} Cambridge Centre for Alternative Finance. Cambridge Bitcoin Electricity Consumption Index methodology. \url{https://ccaf.io/cbnsi/cbeci/methodology}
+
+\bibitem{r7} Yaish, A., Zohar, A. Pricing ASICs for cryptocurrency mining. arXiv:2002.11064 (2020). \url{https://arxiv.org/abs/2002.11064}
+
+\bibitem{r8} Heston, S.L. A closed-form solution for options with stochastic volatility with applications to bond and currency options. Review of Financial Studies (1993). \url{https://doi.org/10.1093/rfs/6.2.327}
+
+\bibitem{r9} McNeil, A.J., Frey, R. Estimation of tail-related risk measures for heteroscedastic financial time series: An extreme value approach. Journal of Empirical Finance (2000). \url{https://faculty.washington.edu/ezivot/econ589/EVT_Mcneil_Frey_2000.pdf}
+
+\bibitem{r10} Black, F., Litterman, R. Global portfolio optimization. Financial Analysts Journal (1992). \url{https://doi.org/10.2469/faj.v48.n5.28}
+
+\bibitem{r11} Creative Commons. Attribution-NonCommercial 4.0 International. \url{https://creativecommons.org/licenses/by-nc/4.0/}
+
+\end{thebibliography}
+\end{document}

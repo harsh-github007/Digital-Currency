@@ -12,7 +12,7 @@ export const BINANCE_US = 'https://api.binance.us/api/v3';
 // Tokens that wrap or stake another coin and simply track its price.
 export const WRAPPED = {
   'steth-lido-staked-ether': 'ETH', 'wsteth-wrapped-liquid-staked-ether-20': 'ETH', 'weeth-wrapped-eeth': 'ETH',
-  'weth-weth': 'ETH', 'wbtc-wrapped-bitcoin': 'BTC', 'cbbtc-coinbase-wrapped-btc': 'BTC',
+  'wbeth-wrapped-beacon-eth': 'ETH', 'weth-weth': 'ETH', 'wbtc-wrapped-bitcoin': 'BTC', 'cbbtc-coinbase-wrapped-btc': 'BTC',
 };
 const KRAKEN_NAMES = { BTC: 'XBT', DOGE: 'XDG' };
 const DAY = 86_400_000;
@@ -111,3 +111,22 @@ export async function fetchHistory(symbol, opts) {
 }
 
 export function resetCache() { krakenPairs = null; }
+
+// Prefer exact asset IDs over exchange symbols for tokens without saved candles.
+export async function fetchShortHistory(id,opts={}) {
+  const now = opts.now ?? Date.now();
+  const start = iso(now-44*DAY);
+  const rows = await getJSON(PAPRIKA+'/tickers/'+encodeURIComponent(id)+'/historical?start='+start+'&interval=1d',opts);
+  if (!Array.isArray(rows)) return null;
+  const series=toSeries(rows.map(r=>[Date.parse(r.timestamp),Number(r.price),Number(r.volume_24h)])
+    .filter(([ts,p])=>Number.isFinite(ts)&&ts<Math.floor(now/DAY)*DAY&&Number.isFinite(p)&&p>0),44);
+  return {...series,source:'CoinPaprika'};
+}
+
+export function week(series) {
+  if(!series || series.p.length<8 || series.t.length!==series.p.length)return null;
+  const p=series.p.slice(-8), dates=series.t.slice(-8);
+  if(!p.every(v=>Number.isFinite(v)&&v>0) ||
+    !dates.every((d,i)=>!i || Date.parse(d)-Date.parse(dates[i-1])===DAY))return null;
+  return {p,start:dates[0],end:dates[7],source:series.source};
+}

@@ -175,3 +175,63 @@ export function portfolio(series, weights) {
   returns.forEach(r => value.push(value[value.length - 1] * (1 + r)));
   return { t, returns, value };
 }
+
+/** Decompose daily losses on a common portfolio tail, including ties at the cutoff.
+ * Amounts are fractions of a fixed starting notional, not realized dollar P&L. */
+export function tailAttribution(series, weights, level = .95) {
+  if (!series.length || series.length !== weights.length ||
+      weights.some(w => !Number.isFinite(w) || w < 0) ||
+      !Number.isFinite(level) || level <= 0 || level >= 1) return null;
+  const total = weights.reduce((s, w) => s + w, 0);
+  if (!(total > 0) || !Number.isFinite(total)) return null;
+  const active = series.filter((_, i) => weights[i] > 0);
+  const normalized = weights.filter(w => w > 0).map(w => w / total);
+  const { t, prices } = alignMany(active);
+  if (t.length < 21 || prices.some(ps => !ps.every(Number.isFinite))) return null;
+  // Never report a multi-day move as a one-day loss.
+  if (t.some((d, i) => i && Date.parse(d) - Date.parse(t[i - 1]) !== 86400000)) return null;
+  const daily = prices.map(simpleReturns);
+  const returns = daily[0].map((_, i) => daily.reduce((s, r, j) => s + normalized[j] * r[i], 0));
+  const threshold = valueAtRisk(returns, level);
+  const tail = [];
+  returns.forEach((r, i) => {
+    if (-r >= threshold) tail.push({
+      date: t[i + 1], loss: -r,
+      components: daily.map((rs, j) => -normalized[j] * rs[i]),
+    });
+  });
+  tail.sort((a, b) => b.loss - a.loss);
+  const contributions = normalized.map((_, j) => mean(tail.map(d => d.components[j])));
+  return { t, daily, normalized, returns, threshold, tail, contributions,
+    es: mean(tail.map(d => d.loss)) };
+}
+
+/** Minimum cash in 0.1 percentage point increments for an empirical daily VaR
+ * budget. A constant zero-yield reserve scales every daily return equally. */
+export function reserveForVaR(fullVaR, amount, budget) {
+  if (![fullVaR, amount, budget].every(Number.isFinite) || amount <= 0 || budget < 0) return null;
+  if (fullVaR <= 0 || fullVaR * amount <= budget) return 0;
+  return Math.min(1000, Math.ceil(1000*(1-budget/(fullVaR*amount))-1e-10))/10;
+}
+
+/** Align both portfolios before measuring risk or compounding. */
+export function compareMixes(coins, draft, base, level) {
+  const used = coins.filter(c => draft.weights.get(c.id)>0 || base.weights.get(c.id)>0);
+  const {t,prices} = alignMany(used.map(c=>c.h));
+  if (t.length < 31) return null;
+  function evaluate(mix) {
+    const assets = used.map((c,i)=>({symbol:c.symbol, weight:mix.weights.get(c.id)||0, h:{t,p:prices[i]}}))
+      .filter(c=>c.weight>0);
+    const total = assets.reduce((sum,c)=>sum+c.weight,0);
+    if (!(total>0) || !(mix.cash>=0 && mix.cash<=100)) return null;
+    const full = tailAttribution(assets.map(c=>c.h),assets.map(c=>c.weight),level);
+    if (!full) return null;
+    const live = mix.cash===100 ? [] : assets.map(c=>({...c,weight:c.weight/total*(100-mix.cash)}));
+    if (mix.cash>0) live.push({symbol:'Cash',weight:mix.cash,h:{t,p:t.map(()=>1)}});
+    const series = live.map(c=>c.h), weights = live.map(c=>c.weight);
+    return {assets:live, fullVaR:full.threshold, risk:mix.cash ? tailAttribution(series,weights,level) : full,
+      port:portfolio(series,weights)};
+  }
+  const current=evaluate(draft), baseline=evaluate(base);
+  return current && baseline ? {current,baseline} : null;
+}

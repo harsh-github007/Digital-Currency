@@ -3,51 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crypto Risk Monitor | Top 30 digital assets | Harsh Raj</title>
+  <title>Crypto Risk Monitor | Top 30 digital assets</title>
   <meta name="description" content="Live prices and one-year risk for the 30 largest cryptocurrencies: volatility, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations, and a portfolio builder.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Crypto Risk Monitor: the top 30 digital assets">
   <meta property="og:description" content="Live prices, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations and a portfolio builder for the 30 largest cryptocurrencies.">
   <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
-  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=5">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=8">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#7B1E34">
-  <link rel="stylesheet" href="assets/style.css?v=7">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%237B1E34%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#213E54">
+  <link rel="stylesheet" href="assets/style.css?v=26">
+  <link rel="stylesheet" href="assets/desk.css?v=26">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23213E54%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
 </head>
 <body data-page="market">
-  <div class="band"><div class="wrap band-in"><span><b>RISK MONITOR</b><i>|</i>Digital assets &middot; top 30 by market value</span><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div></div>
   <header class="wrap masthead">
-    <a class="brand" href="index.html">Harsh Raj <span>Independent research</span></a>
-    <nav aria-label="Pages"><a href="index.html" aria-current="page">Market</a><a href="coin.html">Coin detail</a><a href="risk.html">Risk</a><a href="portfolio.html">Portfolio</a><a href="method.html">Method</a><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Code</a></nav>
+    <a class="brand" href="index.html"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="4" fill="#213e54"/><path d="M7 23 Q12 14 15 21 T22 18 T33 11 M7 29 Q12 20 15 27 T22 24 T33 17" stroke="white" stroke-linecap="round" stroke-width="2.2" fill="none"/></svg>Risk Monitor</a>
+    <div class="utility"><button id="how" aria-haspopup="dialog">How to use</button></div>
+    <nav aria-label="Pages"><a href="index.html" aria-current="page">Market</a><a href="coin.html">Coins</a><a href="risk.html">Risk lab</a><a href="portfolio.html">Portfolio</a><a href="mining.html">Mining</a><a href="research.html">Research</a><a href="method.html">Method</a></nav>
   </header>
 
   <main class="wrap">
-    <section class="cover" aria-labelledby="title">
-      <p class="kicker">Digital assets &middot; Market risk &middot; Updated live</p>
-      <h1 id="title">Crypto risk monitor</h1>
-      <p class="deck">Live prices for the 30 largest cryptocurrencies, with a year of risk measured the way a risk desk would: volatility, worst drawdown, Value at Risk, expected shortfall, Sharpe and Sortino ratios, and how the coins move together.</p>
+    <section class="opening" aria-labelledby="title">
+      <div>
+        <h1 id="title">Crypto risk monitor</h1>
+        <p>Compare returns, volatility and drawdowns across the 30 largest cryptocurrencies by market value.</p>
+        <a href="research.html">Explore research ↗</a>
+      </div>
     </section>
-
-    <section class="kpis" aria-label="Market summary">
-      <div class="kpi"><span class="label">Top 30 market value</span><b id="kCap">–</b><small id="kCapSub">&nbsp;</small></div>
-      <div class="kpi"><span class="label">24h trading volume</span><b id="kVol">–</b><small id="kVolSub">&nbsp;</small></div>
-      <div class="kpi"><span class="label">Bitcoin's share of top 30</span><b id="kBtc">–</b><small id="kBtcSub">&nbsp;</small></div>
-      <div class="kpi"><span class="label">Up / down over 24h</span><b id="kBreadth">–</b><small id="kBreadthSub">&nbsp;</small></div>
-    </section>
-
-    <div class="guide" aria-label="How to read the risk measures">
-      <div><b>Volatility</b><p>How much the price swings in a typical year. 60% means a one-standard-deviation year spans roughly &plusmn;60%.</p></div>
-      <div><b>VaR and expected shortfall</b><p>VaR (95%) is the daily loss beaten on only 1 day in 20. Expected shortfall is the average loss on those bad days.</p></div>
-      <div><b>Sharpe and Sortino</b><p>Return per unit of risk. Sortino counts only downside swings. Above 1 is strong; below 0 means the coin lost money.</p></div>
+    <div class="market-lead">
+      <figure class="price-history">
+        <div class="price-head">
+          <div>
+            <b>Bitcoin / USD</b> <span>Saved close</span>
+            <div class="quote"><strong id="spot">—</strong> <span id="periodReturn"></span> <span id="durationInk"></span></div>
+          </div>
+          <div id="periods" role="group" aria-label="Price history range">
+            <button data-length="7">7D</button><button data-length="30">30D</button><button data-length="90" aria-pressed="true">90D</button><button data-length="365">1Y</button>
+          </div>
+        </div>
+        <div class="plot"><canvas id="focus" aria-label="Bitcoin closing price history"></canvas></div>
+        <figcaption id="focusNote">Reading saved closes…</figcaption>
+      </figure>
+      <section class="market-summary" aria-labelledby="summaryTitle">
+        <div class="summary-head"><h2 id="summaryTitle">Market summary</h2><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div>
+        <div class="kpis">
+          <div class="kpi"><span class="label">Top 30 market value</span><b id="kCap">–</b><small id="kCapSub">&nbsp;</small></div>
+          <div class="kpi"><span class="label">24h trading volume</span><b id="kVol">–</b><small id="kVolSub">&nbsp;</small></div>
+          <div class="kpi"><span class="label">Bitcoin's share of top 30</span><b id="kBtc">–</b><small id="kBtcSub">&nbsp;</small></div>
+          <div class="kpi"><span class="label">Up / down over 24h</span><b id="kBreadth">–</b><small id="kBreadthSub">&nbsp;</small></div>
+        </div>
+      </section>
     </div>
-
+    <a class="desk-brief" href="research.html#mining"><b>Research note</b><span>Can mining costs predict next month’s Bitcoin return?</span><em>51 forecasts ↗</em></a>
     <section class="section" id="market" aria-labelledby="tHead">
-      <h2 class="rule" id="tHead">Market</h2>
+      <h2 class="rule" id="tHead">Asset prices</h2>
       <figure class="exhibit">
-        <figcaption><b>Exhibit 1:</b> The top 30 by market value. Select a coin for its price history and risk.</figcaption>
+        <figcaption><span id="coverage"></span></figcaption>
         <div class="tools">
           <label class="search"><span class="sr">Search coins</span><input id="q" type="search" placeholder="Search coins" autocomplete="off"></label>
           <label class="toggle"><input id="hideStable" type="checkbox"><span>Hide stablecoins and wrapped tokens</span></label>
@@ -71,24 +85,25 @@
             <tbody id="rows"></tbody>
           </table>
         </div>
-        <p class="src">Source: CoinPaprika (live prices, market value, ranking); Kraken, Coinbase and Binance.US (daily history). Select a column heading to sort.</p>
+        <p class="src"><span id="weeklyNote"></span> Prices and 24h changes come from CoinPaprika. The 7d percentage and chart use the same eight daily observations when available. Hover for dates and source.</p>
       </figure>
     </section>
 
     <section class="section" aria-labelledby="exHead">
-      <h2 class="rule" id="exHead">Go further</h2>
+      <h2 class="rule" id="exHead">Risk analysis</h2>
       <div class="explore">
         <a href="coin.html"><b>Coin detail</b><span>Price history, rolling volatility, VaR and Sharpe for any coin.</span></a>
-        <a href="risk.html"><b>Risk</b><span>Every coin's one-year risk side by side, risk against return, and correlations.</span></a>
+        <a href="risk.html"><b>Risk lab</b><span>Compare risk and returns, then count exceptions to a rolling loss forecast.</span></a>
         <a href="portfolio.html"><b>Portfolio builder</b><span>Mix coins and see the volatility, worst day and diversification benefit.</span></a>
       </div>
     </section>
   </main>
 
-  <footer class="foot"><div class="wrap foot-in"><span><b>Harsh Raj</b> &middot; Independent research</span><span>For information only; not investment advice. Past volatility does not predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+  <footer class="foot"><div class="wrap foot-in"><span><b>Crypto Risk Monitor</b> &middot; Independent research</span><span>Educational research. Historical outcomes and simulations cannot predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
 
 
+  <script src="assets/startup.js?v=26"></script>
   <script src="assets/vendor/chart.umd.js"></script>
-  <script type="module" src="assets/app.js?v=20261208d"></script>
+  <script type="module" src="assets/app.js?v=26"></script>
 </body>
 </html>

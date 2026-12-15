@@ -3,66 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Portfolio builder | Crypto Risk Monitor | Harsh Raj</title>
+  <title>Portfolio builder | Crypto Risk Monitor</title>
   <meta name="description" content="Live prices and one-year risk for the 30 largest cryptocurrencies: volatility, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations, and a portfolio builder.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Crypto Risk Monitor: the top 30 digital assets">
   <meta property="og:description" content="Live prices, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations and a portfolio builder for the 30 largest cryptocurrencies.">
   <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
-  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=5">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=8">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#7B1E34">
-  <link rel="stylesheet" href="assets/style.css?v=7">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%237B1E34%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#213E54">
+  <link rel="stylesheet" href="assets/style.css?v=26">
+  <link rel="stylesheet" href="assets/desk.css?v=26">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23213E54%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
 </head>
 <body data-page="portfolio">
-  <div class="band"><div class="wrap band-in"><span><b>RISK MONITOR</b><i>|</i>Digital assets &middot; top 30 by market value</span><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div></div>
   <header class="wrap masthead">
-    <a class="brand" href="index.html">Harsh Raj <span>Independent research</span></a>
-    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coin detail</a><a href="risk.html">Risk</a><a href="portfolio.html" aria-current="page">Portfolio</a><a href="method.html">Method</a><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Code</a></nav>
+    <a class="brand" href="index.html"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="4" fill="#213e54"/><path d="M7 23 Q12 14 15 21 T22 18 T33 11 M7 29 Q12 20 15 27 T22 24 T33 17" stroke="white" stroke-linecap="round" stroke-width="2.2" fill="none"/></svg>Risk Monitor</a>
+    <div class="utility"><button id="how" aria-haspopup="dialog">How to use</button></div>
+    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coins</a><a href="risk.html">Risk lab</a><a href="portfolio.html" aria-current="page">Portfolio</a><a href="mining.html">Mining</a><a href="research.html">Research</a><a href="method.html">Method</a></nav>
   </header>
 
   <main class="wrap">
-    <section class="cover" aria-labelledby="title">
-      <p class="kicker">Portfolio builder</p>
-      <h1 id="title">What a mix of coins would have done</h1>
-      <p class="deck">Choose weights and see the past year: value, volatility, worst day and how much holding several coins lowered risk.</p>
+    <section class="opening" aria-labelledby="title">
+      <div>
+        <h1 id="title">Portfolio builder</h1>
+        <p>Set a one-day loss budget. See how much cash would have brought historical Value at Risk (VaR) within budget.</p>
+        <div class="page-links"><a href="research.html#allocation">Compare six allocation strategies ↗</a><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div>
+      </div>
     </section>
-
     <section class="section" id="portfolio" aria-labelledby="pfHead">
-      <h2 class="rule" id="pfHead">Build a mix</h2>
-      <p class="intro">Choose weights and see how the mix would have behaved over the past year. The portfolio is rebalanced to these weights every day.</p>
+
       <div class="pf-layout">
         <div class="pf-controls">
+          <h2 id="pfHead">Build a mix <a href="#performance">View results ↓</a></h2>
           <div class="presets" role="group" aria-label="Preset portfolios">
             <button data-preset="btc">Bitcoin only</button>
             <button data-preset="6040">60% BTC / 40% ETH</button>
-            <button data-preset="equal">Equal weight, top 10</button>
-            <button data-preset="cap">Market-value weight, top 10</button>
+            <button data-preset="equal">Top 10 · Equal</button>
+            <button data-preset="cap">Top 10 · Market cap</button>
           </div>
           <div class="pf-inputs">
-            <label>Amount invested (US$)<input id="pfAmount" type="number" min="100" step="100" value="10000"></label>
-            <label>Risk-free rate (% a year)<input id="pfRf" type="number" min="0" max="20" step="0.25" value="0"></label>
+            <label>Investment (USD)<input id="pfAmount" type="number" min="100" step="any" value="10000"></label>
+            <label>VaR confidence <select id="pfLevel"><option value="0.95">95%</option><option value="0.975">97.5%</option><option value="0.99">99%</option></select></label>
           </div>
+          <div class="sizing">
+            <label for="pfBudget">One-day loss budget (USD)</label>
+            <div class="budget-line"><input id="pfBudget" type="number" min="0" step="any" value="300"><button id="pfFit" disabled>Build from VaR</button></div>
+            <p id="pfSuggestion" aria-live="polite"></p>
+            <label for="pfCash">Cash reserve · 0% yield <output id="pfCashLabel" for="pfCash"></output></label>
+            <input type="range" id="pfCash" min="0" max="100" step="0.1" value="0">
+            <p id="pfSplit"></p>
+            <details id="pfHoldings" hidden><summary>Starting dollar amounts</summary>
+              <table class="diff-table"><thead><tr><th>Holding</th><th>Weight</th><th>Amount</th></tr></thead><tbody id="pfAmounts"></tbody></table>
+            </details>
+          </div>
+          <details class="custom-mix"><summary>Edit crypto weights and risk-free rate</summary>
+          <label>Risk-free rate (% p.a.)<input id="pfRf" type="number" min="0" max="20" step="any" value="0"></label>
           <div class="table-scroll weights-scroll"><table class="tbl weights" id="pfWeights"></table></div>
-          <p class="pf-total" id="pfTotal"></p>
+          <p class="pf-total" id="pfTotal" role="status"></p><p class="small muted">Weights scale to the crypto portion. The risk-free rate applies only to Sharpe and Sortino.</p></details>
         </div>
-        <figure class="exhibit pf-results">
-          <figcaption><b>Exhibit 7:</b> Value of the portfolio against holding Bitcoin alone</figcaption>
-          <dl class="stats pf-stats" id="pfStats"></dl>
+        <figure id="performance" class="exhibit pf-results">
+          <figcaption>What changes?</figcaption>
+          <div class="compare-tools">
+            <span id="pfBaseLabel"></span>
+            <button id="pfPin" disabled>Save mix as baseline</button>
+            <button id="pfReset" hidden>Use Bitcoin instead</button>
+          </div>
+          <span id="pfWindow" role="status"></span>
+          <dl id="valuation"></dl>
+          <div id="pfCompare" hidden>
+            <table class="diff-table"><thead><tr><th>Measure</th><th>Baseline</th><th>Your mix</th><th>Change</th></tr></thead><tbody id="pfDiff"></tbody></table>
+            <p id="pfBudgetResult" role="status"></p>
+          </div>
           <div class="chart-box"><canvas id="pfChart" aria-label="Portfolio value chart"></canvas></div>
-          <div class="note"><b>Reading this</b><p id="pfNote"></p></div>
+          <div class="risk-tools">
+            <strong>Risk measures</strong>
+            <button id="pfDownload" disabled>Tail days CSV ↓</button>
+          </div>
+          <dl class="stats pf-stats" id="pfStats"></dl>
+          <div id="pfBreakdown" hidden>
+            <h3>Contributions to expected shortfall</h3>
+            <div id="pfBars"></div>
+            <p class="small muted" id="pfExplanation"></p>
+          </div>
+
+          <div class="note"><b>Historical results</b><p id="pfNote"></p></div>
         </figure>
       </div>
+      <p class="small muted">Both mixes rebalance daily on the same dates. Cash earns 0%. Trading costs are excluded. VaR is a historical estimate. Losses can exceed your budget.</p>
+      <details id="pfTail" hidden>
+        <summary>Inspect individual loss dates</summary>
+        <p class="small muted">Each row uses the same starting amount. Positive values are losses. Negative values offset losses. Figures may differ by a cent after rounding.</p>
+        <div class="table-scroll"><table id="pfDays" class="tbl"></table></div>
+      </details>
+      <p class="small muted">This retrospective comparison uses assets and rankings known at the end of the sample. It is subject to selection and survivorship bias. <a href="mining.html">Mining</a><a href="research.html">Research</a><a href="method.html">Calculation details</a></p>
     </section>
   </main>
 
-  <footer class="foot"><div class="wrap foot-in"><span><b>Harsh Raj</b> &middot; Independent research</span><span>For information only; not investment advice. Past volatility does not predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+  <footer class="foot"><div class="wrap foot-in"><span><b>Crypto Risk Monitor</b> &middot; Independent research</span><span>Educational research. Historical outcomes and simulations cannot predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
 
-
+  <script src="assets/startup.js?v=26"></script>
   <script src="assets/vendor/chart.umd.js"></script>
-  <script type="module" src="assets/app.js?v=20261208d"></script>
+  <script type="module" src="assets/app.js?v=26"></script>
 </body>
 </html>
