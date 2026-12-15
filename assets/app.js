@@ -1,5 +1,10 @@
-import * as M from './metrics.js';
-import { fetchMarkets, fetchHistory } from './sources.js';
+import {drawAllocation} from './sketch.js?v=26';
+import './motion.js?v=26';
+import './usage.js?v=26';
+import {closedSeries} from './research.js?v=26';
+import {marketView, riskView, miningView} from './lab.js?v=26';
+import * as M from './metrics.js?v=26';
+import { fetchMarkets, fetchHistory, fetchShortHistory, week } from './sources.js?v=26';
 
 const BTC = 'btc-bitcoin';
 
@@ -57,20 +62,26 @@ async function getJSON(url, timeout = 12_000) {
  *  and confirm stablecoins by their measured volatility. */
 function enrich(c) {
   const h = state.snapshot?.coins[c.id] || state.histories.get(c.id);
-  if (h && h.p.length > 31) {
-    const p = h.p, last = c.price ?? p[p.length - 1];
+  if (h && h.p.length >= 31) {
+    const p = h.p, last = p.at(-1);
     c.ch30 = last / p[p.length - 31] - 1;
     c.ch1y = p.length > 360 ? last / p[0] - 1 : null;
-    c.spark = p.slice(-8);
+
     if (c.kind === 'coin' && M.isStable(p)) c.kind = 'stable';
   }
-  c.spark ||= [];
+  c.week = week(h) || week(state.histories.get(c.id));
+  if (c.week) c.ch7=c.week.p[7]/c.week.p[0]-1;
   return c;
 }
 
 async function loadSnapshot() {
   try {
     const [markets, history] = await Promise.all([getJSON('data/markets.json'), getJSON('data/history.json')]);
+    for (const [key,raw] of Object.entries(history.coins)) {
+      const clean=closedSeries(raw,history.generated);
+      if (clean.p.length>1) history.coins[key]=clean;
+      else delete history.coins[key];
+    }
     state.snapshot = history;
     return markets;
   } catch { return null; }
@@ -78,7 +89,7 @@ async function loadSnapshot() {
 
 async function loadMarkets(snapshotMarkets) {
   try {
-    state.coins = await fetchMarkets();
+    state.coins = await fetchMarkets({timeout:5000});
     state.source = 'live';
     state.updated = new Date();
   } catch (err) {
@@ -86,7 +97,9 @@ async function loadMarkets(snapshotMarkets) {
       state.coins = snapshotMarkets.coins.map(c => ({ ...c }));
       state.source = 'snapshot';
       state.updated = new Date(snapshotMarkets.generated);
-    } else if (!state.coins.length) {
+    } else if (state.coins.length) {
+      if(state.source!=='snapshot')state.source = 'stale';
+    } else {
       throw err;
     }
   }
@@ -95,7 +108,19 @@ async function loadMarkets(snapshotMarkets) {
 
 async function loadHistory(coin) {
   if (state.histories.has(coin.id)) return state.histories.get(coin.id);
-  const h = state.snapshot?.coins[coin.id] || await fetchHistory(coin.symbol);
+  let h = state.snapshot?.coins[coin.id];
+  if (!h && coin.kind!=='wrapped') {
+    const raw = await fetchHistory(coin.symbol,{timeout:3500});
+    if (raw) h=closedSeries(raw,new Date());
+    if (h && h.p.length<2) h=null;
+  }
+  if (!h) {
+    try {
+      const raw=await fetchShortHistory(coin.id,{timeout:4500});
+      if(raw)h=closedSeries(raw,new Date());
+    }catch { return null; }
+  }
+  if(h && h.p.length<2)return null;
   if (h) state.histories.set(coin.id, h); // a failed fetch is not cached, so selecting the coin again retries
   return h;
 }
@@ -107,10 +132,15 @@ function renderStatus(error) {
   if (error) { el.dataset.mode = 'error'; el.lastElementChild.textContent = 'Data unavailable'; return; }
   el.dataset.mode = state.source;
   const when = state.updated;
+  if(state.source==='stale'){
+    el.lastElementChild.textContent='Refresh failed · last quote '+when.toLocaleTimeString('en-US');
+    el.title='Showing earlier quotes. Refresh will retry.';
+    return;
+  }
   el.lastElementChild.textContent = state.source === 'live'
     ? `Live · updated ${when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
-    : `Snapshot · ${when.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
-  el.title = state.source === 'live' ? 'Prices loaded live from CoinPaprika' : 'The live feed is unavailable, so this shows the latest daily snapshot';
+    : `Snapshot · ${when.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  el.title = state.source === 'live' ? 'Prices loaded live from CoinPaprika' : 'Saved quotes. Risk estimates use completed daily candles.';
 }
 
 function renderKpis() {
@@ -126,7 +156,7 @@ function renderKpis() {
   const up = cs.filter(c => c.ch24 > 0).length, down = cs.filter(c => c.ch24 < 0).length;
   const capPrev = cs.reduce((s, c) => s + (c.cap && c.ch24 != null ? c.cap / (1 + c.ch24) : c.cap || 0), 0);
   $('kCap').textContent = big(cap);
-  $('kCapSub').innerHTML = `<span class="${cls(cap / capPrev - 1)}">${pct(cap / capPrev - 1)}</span> in 24h`;
+  $('kCapSub').innerHTML = `<span class="${cls(cap / capPrev - 1)}">${pct(cap / capPrev - 1)}</span> estimated in 24h`;
   $('kVol').textContent = big(vol);
   $('kVolSub').textContent = `${(vol / cap * 100).toFixed(1)}% of market value traded`;
   $('kBtc').textContent = btc ? pctPlain(btc.cap / cap) : '–';
@@ -139,12 +169,38 @@ function renderKpis() {
 
 // ---------------------------------------------------------------- table
 
-function sparkSvg(values, up) {
-  if (values.length < 2) return '';
-  const w = 72, h = 26, min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
-  const step = w / (values.length - 1);
-  const d = values.map((v, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)},${(h - 2 - (v - min) / span * (h - 4)).toFixed(1)}`).join('');
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--${up ? 'up' : 'down'})" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const pendingWeeks=new Set();
+async function fillWeeks(){
+  if(!$('rows'))return;
+  const missing=state.coins.filter(c=>!c.week&&!pendingWeeks.has(c.id));
+  for(const coin of missing){
+    pendingWeeks.add(coin.id);
+    try{
+      const raw=await fetchShortHistory(coin.id,{timeout:4500});
+      const series=raw && closedSeries(raw,new Date());
+      if(week(series)){
+        state.histories.set(coin.id,series);
+        const current=state.coins.find(c=>c.id===coin.id);
+        if(current)enrich(current);
+      }
+    }catch { /* The next scheduled refresh can retry a rate-limited request. */ }
+    finally{ pendingWeeks.delete(coin.id); }
+  }
+  if(missing.length)renderTable();
+}
+
+function sparkSvg(c) {
+  const series=c.week;
+  if(!series)return '<span class="week-empty" title="Eight consecutive daily observations are required">No history</span>';
+  const values=series.p, change=values[7]/values[0]-1;
+  const w=72, h=26, min=Math.min(...values), max=Math.max(...values);
+  const d=values.map((v,i)=>{
+    const y=max===min?h/2:h-2-(v-min)/(max-min)*(h-4);
+    return (i?'L':'M')+(i*w/7).toFixed(1)+','+y.toFixed(1);
+  }).join('');
+  const desc=esc(c.symbol+' · '+series.start+' to '+series.end+' · '+pct(change,2)+' · '+(series.source||'Daily history'));
+  const stroke=cls(change)||'muted';
+  return '<svg class="spark" width="72" height="26" viewBox="0 0 72 26" role="img" aria-label="'+desc+'"><title>'+desc+'</title><path d="'+d+'" fill="none" stroke="var(--'+stroke+')" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 }
 
 function renderTable() {
@@ -161,17 +217,22 @@ function renderTable() {
     });
   const tag = c => c.kind === 'stable' ? '<span class="tag">Stable</span>'
     : c.kind === 'wrapped' ? `<span class="tag" title="Tracks the price of ${esc(c.tracks)}">Wrapped</span>` : '';
+  if($('weeklyNote')){
+    const available=rows.filter(c=>c.week);
+    const endDates=Array.from(new Set(available.map(c=>c.week.end)));
+    $('weeklyNote').textContent=rows.length?available.length+' of '+rows.length+' seven-day charts'+(endDates.length===1?' through '+endDates[0]+' UTC.':'.'):'';
+  }
   $('rows').innerHTML = rows.map(c => `
     <tr tabindex="0" data-id="${esc(c.id)}" aria-selected="${c.id === state.selected}">
       <td class="num muted">${c.rank ?? ''}</td>
-      <td><span class="coin"><img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="coin-text"><span class="coin-name" title="${esc(c.name)}">${esc(c.name)}</span><span class="coin-sub">${esc(c.symbol)}${tag(c)}</span></span></span></td>
+      <td><span class="coin"><img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.hidden=true"><span class="coin-text"><span class="coin-name" title="${esc(c.name)}">${esc(c.name)}</span><span class="coin-sub">${esc(c.symbol)}${tag(c)}</span></span></span></td>
       <td class="num price">${usd(c.price)}</td>
       <td class="num"><span class="pill ${cls(c.ch24)}">${pct(c.ch24)}</span></td>
       <td class="num c-7d ${cls(c.ch7)}">${pct(c.ch7)}</td>
       <td class="num c-30d ${cls(c.ch30)}">${pct(c.ch30)}</td>
       <td class="num c-cap">${big(c.cap)}</td>
       <td class="num c-peak muted">${c.kind === 'stable' ? '–' : pctPlain(c.ath, 0)}</td>
-      <td class="num c-spark">${sparkSvg(c.spark, (c.ch7 ?? 0) >= 0)}</td>
+      <td class="num c-spark">${sparkSvg(c)}</td>
     </tr>`).join('') || `<tr><td colspan="9" class="muted">No coins match “${esc(state.query)}”.</td></tr>`;
   document.querySelectorAll('th[data-k]').forEach(th => {
     th.setAttribute('aria-sort', th.dataset.k === key ? (dir > 0 ? 'ascending' : 'descending') : 'none');
@@ -207,19 +268,25 @@ async function renderDetail() {
   const c = state.coins.find(x => x.id === state.selected) || state.coins[0];
   if (!c) return;
   state.selected = c.id;
+  if($('coinPick')) $('coinPick').value=c.id;
+  $('dLogo').hidden=false;
   $('dLogo').src = c.image; $('dName').textContent = c.name; $('dSym').textContent = `${c.symbol} · rank ${c.rank}`;
   $('dPrice').textContent = usd(c.price);
   $('dChange').innerHTML = `<span class="${cls(c.ch24)}">${pct(c.ch24, 2)}</span> <span class="muted small">24h</span>`;
   document.querySelectorAll('.ranges button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === state.range));
   $('chartNote').textContent = 'Loading history…';
+  $('stats').replaceChildren();
+  $('volNote').textContent='';
+  priceChart?.destroy();priceChart=null;
+  volChart?.destroy();volChart=null;
 
   const btcCoin = state.coins.find(x => x.id === BTC) || { id: BTC, symbol: 'BTC' };
   const [h, btc] = await Promise.all([loadHistory(c), loadHistory(btcCoin)]);
   if (c.id !== state.selected) return; // the user moved on while this loaded
   if (!h) {
     $('chartNote').textContent = c.kind === 'wrapped'
-      ? `No exchange lists this token directly. It tracks the price of ${c.tracks}.`
-      : 'None of the free exchange feeds (Kraken, Coinbase, Binance.US) list this coin, so there is no daily history to chart.';
+      ? `Price history is unavailable for this token. It tracks ${c.tracks}.`
+      : 'No daily history available from the saved snapshot or exchange feeds. Try again later.';
     $('stats').innerHTML = [['Market value', big(c.cap)], ['24h volume', big(c.vol)], ['Below all-time high', pctPlain(c.ath, 0)], ['7-day change', pct(c.ch7)]]
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     priceChart?.destroy(); priceChart = null;
@@ -227,21 +294,28 @@ async function renderDetail() {
   }
   if (c.ch30 == null) { enrich(c); renderTable(); }
 
-  const s = M.lastDays(h, state.range);
+  const days=h.p.length-1;
+  const selectedRange = [365,90,30,7].find(n=>n<=state.range && (n<=days || (n===365 && days>=359)));
+  for(const btn of document.querySelectorAll('.ranges button')){
+    const n=Number(btn.dataset.d);
+    btn.disabled=n>days && !(n===365 && days>=359);
+    btn.setAttribute('aria-pressed',String(n===selectedRange));
+  }
+  const s = M.lastDays(h,selectedRange || days);
   const year = M.lastDays(h, 365);
   const dd = M.maxDrawdown(s.p);
   const vs = c.id === BTC || !btc ? null : M.versus(year, M.lastDays(btc, 365));
   const stats = [
-    [`Return, ${state.range === 365 ? '1 year' : state.range + ' days'}`, pct(M.totalReturn(s.p)), cls(M.totalReturn(s.p))],
+    [`Return, ${s.p.length-1 + ' days'}`, pct(M.totalReturn(s.p)), cls(M.totalReturn(s.p))],
     ['Annualised volatility', c.kind === 'stable' ? '–' : pctPlain(M.annualisedVol(s.p), 0)],
     ['Max drawdown', pctPlain(dd.drawdown, 0), dd.drawdown < 0 ? 'down' : ''],
     ['Below all-time high', c.kind === 'stable' ? '–' : pctPlain(c.ath, 0)],
-    ['Beta to Bitcoin, 1y', vs ? num(vs.beta) : c.id === BTC ? 'benchmark' : '–'],
-    ['Correlation with Bitcoin, 1y', vs ? num(vs.correlation) : c.id === BTC ? 'benchmark' : '–'],
+    ['Beta to Bitcoin', vs ? num(vs.beta) : c.id === BTC ? 'benchmark' : '–'],
+    ['Correlation with Bitcoin', vs ? num(vs.correlation) : c.id === BTC ? 'benchmark' : '–'],
     ['1-day VaR, 95%', c.kind === 'coin' ? pctPlain(-M.valueAtRisk(M.simpleReturns(year.p)), 1) : '–', 'down'],
     ['Expected shortfall, 95%', c.kind === 'coin' ? pctPlain(-M.expectedShortfall(M.simpleReturns(year.p)), 1) : '–', 'down'],
-    ['Sharpe ratio, 1y', c.kind === 'coin' ? num(M.sharpe(M.simpleReturns(year.p))) : '–'],
-    ['Sortino ratio, 1y', c.kind === 'coin' ? num(M.sortino(M.simpleReturns(year.p))) : '–'],
+    ['Sharpe ratio', c.kind === 'coin' ? num(M.sharpe(M.simpleReturns(year.p))) : '–'],
+    ['Sortino ratio', c.kind === 'coin' ? num(M.sortino(M.simpleReturns(year.p))) : '–'],
     ['Market value', big(c.cap)],
     ['24h volume', big(c.vol)],
   ];
@@ -250,6 +324,7 @@ async function renderDetail() {
     ? `Largest fall in this period: ${pctPlain(dd.drawdown, 0)}, from ${dateLabel(s.t[dd.peakIndex])} to ${dateLabel(s.t[dd.troughIndex])}.`
     : 'No fall from a previous high in this period.';
 
+  $('chartNote').textContent += ' '+s.t[0]+' to '+s.t.at(-1)+' UTC · '+(s.source || 'Saved data')+'. Risk sample '+(year.p.length-1)+' daily returns.';
   const up = M.totalReturn(s.p) >= 0;
   const colour = css(up ? '--up' : '--down');
   const data = {
@@ -271,7 +346,7 @@ async function renderDetail() {
       } },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { maxTicksLimit: innerWidth < 640 ? 4 : 6, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: state.range > 90 ? 'numeric' : undefined, day: state.range > 90 ? undefined : 'numeric', timeZone: 'UTC' }); } } },
+      x: { grid: { display: false }, ticks: { maxTicksLimit: innerWidth < 640 ? 4 : 6, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: s.t.length > 91 ? 'numeric' : undefined, day: s.t.length > 91 ? undefined : 'numeric', timeZone: 'UTC' }); } } },
       y: { position: 'right', grace: '5%', ticks: { maxTicksLimit: 5, callback: v => usd(v) } },
       y1: { display: false, max: Math.max(...s.v) * 4, beginAtZero: true },
     },
@@ -286,18 +361,18 @@ let volChart;
 function renderVol(c, s) {
   const full = M.lastDays(state.histories.get(c.id) || s, s.t.length + 30);
   const vols = M.rollingVol(full.p, 30).slice(-s.t.length);
-  const values = vols.map(v => (v == null || c.kind !== 'coin' ? null : v * 100));
+  const values = vols.map(v => v == null ? null : v * 100);
   const valid = values.filter(v => v != null);
   $('volNote').textContent = valid.length
     ? `Now ${valid[valid.length - 1].toFixed(0)}%, range ${Math.min(...valid).toFixed(0)}% to ${Math.max(...valid).toFixed(0)}% over this period. Each point is the volatility of the previous 30 daily returns, scaled to a year.`
-    : 'Not shown for stablecoins and wrapped tokens.';
+    : 'A rolling estimate needs at least 30 daily returns.';
   const data = { labels: s.t, datasets: [{ data: values, borderColor: css('--accent'), borderWidth: 1.75, pointRadius: 0, tension: 0, spanGaps: false }] };
   const options = {
     responsive: true, maintainAspectRatio: false, animation: false,
     interaction: { mode: 'index', intersect: false },
     plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => dateLabel(i[0].label), label: i => `Volatility ${i.raw?.toFixed(0)}%` } } },
     scales: {
-      x: { grid: { display: false }, ticks: { maxTicksLimit: innerWidth < 640 ? 4 : 6, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } } },
+      x: { grid: { display: false }, ticks: { maxTicksLimit: innerWidth < 640 ? 4 : 6, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: s.t.length > 91 ? 'numeric' : undefined, day: s.t.length > 91 ? undefined : 'numeric', timeZone: 'UTC' }); } } },
       y: { position: 'right', beginAtZero: true, ticks: { maxTicksLimit: 4, callback: v => v + '%' } },
     },
   };
@@ -388,11 +463,10 @@ function renderScatter() {
 }
 
 function heatColour(r) {
-  // Slate for positive, sand for negative; signed numbers carry direction too.
+  // Navy for positive, coral for negative; signed numbers carry direction too.
   const intensity = Math.min(1, Math.abs(r));
-  const dark = false;
-  const base = dark ? [44, 44, 46] : [245, 245, 247];
-  const endpoint = dark ? (r >= 0 ? [36, 138, 61] : [10, 96, 200]) : (r >= 0 ? [30, 41, 59] : [168, 131, 74]);
+  const base = [249, 249, 247];
+  const endpoint = r >= 0 ? [35, 73, 100] : [184, 53, 88];
   const channels = endpoint.map((c, i) => Math.round(base[i] + (c - base[i]) * intensity));
   const linear = channels.map(c => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
@@ -446,7 +520,7 @@ function renderRiskTable() {
   rows.sort((a, b) => (typeof a[key] === 'string' ? a[key].localeCompare(b[key]) : ((isFinite(a[key]) ? a[key] : -Infinity) - (isFinite(b[key]) ? b[key] : -Infinity))) * dir);
   const head = `<thead><tr>${RISK_COLS.map(([k, l]) => `<th data-rk="${k}" class="${k === 'symbol' ? '' : 'num'}" tabindex="0" aria-sort="${k === key ? (dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}</th>`).join('')}</tr></thead>`;
   const body = rows.map(r => `<tr tabindex="0" data-id="${esc(r.id)}">
-    <td><span class="coin"><img src="${esc(r.image || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="coin-text"><span class="coin-name">${esc(r.name)}</span><span class="coin-sub">${esc(r.symbol)}</span></span></span></td>
+    <td><span class="coin"><img src="${esc(r.image || '')}" alt="" loading="lazy" onerror="this.hidden=true"><span class="coin-text"><span class="coin-name">${esc(r.name)}</span><span class="coin-sub">${esc(r.symbol)}</span></span></span></td>
     <td class="num ${cls(r.ret)}">${pct(r.ret, 0)}</td>
     <td class="num">${pctPlain(r.vol, 0)}</td>
     <td class="num down">${pctPlain(r.dd, 0)}</td>
@@ -468,7 +542,8 @@ function renderRiskTable() {
 
 // ---------------------------------------------------------------- portfolio builder
 
-const pf = { weights: new Map(), chart: null };
+const bitcoinBase = () => ({weights:new Map([[BTC,100]]),cash:0});
+const pf = { weights: new Map(), chart: null, base: bitcoinBase() };
 function pfPreset(name) {
   if (!$('pfWeights')) return;
   const coins = riskCoins().sort((a, b) => a.rank - b.rank);
@@ -483,10 +558,10 @@ function pfPreset(name) {
 }
 function renderPfWeights() {
   const coins = riskCoins().sort((a, b) => a.rank - b.rank);
-  $('pfWeights').innerHTML = `<thead><tr><th>Coin</th><th class="num">Weight %</th><th class="num">1y return</th><th class="num">Volatility</th></tr></thead><tbody>` +
-    coins.map(c => `<tr><td><span class="coin"><img src="${esc(c.image || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="coin-text"><span class="coin-name">${esc(c.name)}</span><span class="coin-sub">${esc(c.symbol)}</span></span></span></td>
-      <td class="num"><input type="number" min="0" max="100" step="1" inputmode="decimal" aria-label="Weight for ${esc(c.name)}" data-w="${esc(c.id)}" value="${pf.weights.get(c.id) ?? ''}" placeholder="0"></td>
-      <td class="num ${cls(M.totalReturn(c.h.p))}">${pct(M.totalReturn(c.h.p), 0)}</td><td class="num">${pctPlain(M.annualisedVol(c.h.p), 0)}</td></tr>`).join('') + '</tbody>';
+  $('pfWeights').innerHTML = `<thead><tr><th>Coin</th><th class="num">Weight %</th><th class="num">Return</th><th class="num">Volatility</th></tr></thead><tbody>` +
+    coins.map(c => `<tr><td><span class="coin"><img src="${esc(c.image || '')}" alt="" loading="lazy" onerror="this.hidden=true"><span class="coin-text"><span class="coin-name">${esc(c.name)}</span><span class="coin-sub">${esc(c.symbol)}</span></span></span></td>
+      <td class="num"><input type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="Weight for ${esc(c.name)}" data-w="${esc(c.id)}" value="${pf.weights.get(c.id) ?? ''}" placeholder="0"></td>
+      <td class="num ${cls(M.totalReturn(c.h.p))}">${pct(M.totalReturn(c.h.p), 0)}</td><td class="num">${pctPlain(M.stdev(M.simpleReturns(c.h.p)) * Math.sqrt(365), 0)}</td></tr>`).join('') + '</tbody>';
   $('pfWeights').querySelectorAll('input[data-w]').forEach(inp => inp.addEventListener('input', () => {
     const v = parseFloat(inp.value);
     if (v > 0) pf.weights.set(inp.dataset.w, v); else pf.weights.delete(inp.dataset.w);
@@ -496,47 +571,142 @@ function renderPfWeights() {
 }
 function renderPortfolio() {
   const coins = riskCoins();
-  const picked = coins.filter(c => pf.weights.get(c.id) > 0);
-  const total = picked.reduce((s, c) => s + pf.weights.get(c.id), 0);
-  $('pfTotal').innerHTML = picked.length
-    ? `Weights add up to <b>${total.toFixed(1)}%</b>${Math.abs(total - 100) > 0.05 ? ' and are scaled to 100% for the results.' : '.'}`
-    : 'Enter a weight for at least one coin, or pick a preset.';
-  if (!picked.length) { $('pfStats').innerHTML = ''; $('pfNote').textContent = ''; pf.chart?.destroy(); pf.chart = null; return; }
-  const amount = Math.max(0, parseFloat($('pfAmount').value) || 0);
-  const rf = (parseFloat($('pfRf').value) || 0) / 100;
-  const port = M.portfolio(picked.map(c => c.h), picked.map(c => pf.weights.get(c.id)));
-  const btc = coins.find(c => c.id === BTC);
-  const bench = btc ? M.portfolio([btc.h], [1]) : null;
-  const r = port.returns;
-  if (r.length < 30) { $('pfStats').innerHTML = ''; $('pfNote').textContent = 'Not enough shared history for these coins.'; return; }
+  const weights = [...pf.weights.values()];
+  const total = weights.reduce((a,b) => a+b, 0);
+  const amount = $('pfAmount').valueAsNumber;
+  const rf = $('pfRf').valueAsNumber / 100;
+  const level = Number($('pfLevel').value);
+  const confidence = $('pfLevel').selectedOptions[0].text;
+  const cash = $('pfCash').valueAsNumber;
+  const budget = $('pfBudget').valueAsNumber;
+  $('pfCashLabel').textContent = cash+'%';
+  $('pfSplit').textContent = '';
+  $('pfHoldings').hidden=true;
+  $('pfBaseLabel').textContent = '';
+  $('pfSuggestion').textContent = '';
+  $('pfFit').disabled = $('pfPin').disabled = true;
+  $('pfFit').textContent='Build from VaR';
+  $('pfCompare').hidden = true;
+  function clear(message) {
+    $('pfTotal').textContent = message;
+    $('pfStats').replaceChildren();
+    $('valuation').textContent = message;
+    drawAllocation([]);
+    $('pfWindow').textContent = $('pfNote').textContent = '';
+    $('pfTail').hidden = $('pfBreakdown').hidden = $('pfDownload').disabled = true;
+    pf.chart?.destroy(); pf.chart = null;
+    $('pfChart').parentElement.hidden = true;
+  }
+  if (!coins.length) return clear('No eligible history available. Check the saved data files.');
+  if (document.querySelector('#pfWeights input:invalid')) return clear('Each weight must be between 0% and 100%.');
+  if (!weights.length) return clear('Enter a positive weight or choose a preset.');
+  if (!(amount >= 100) || !(rf >= 0 && rf <= .2)) return clear('Enter at least $100 and a risk-free rate between 0% and 20%.');
+  const result = M.compareMixes(coins,{weights:pf.weights,cash},pf.base,level);
+  const risk = result?.current.risk;
+  if (!risk || risk.returns.length < 30) return clear('These assets need at least 30 shared, consecutive daily returns.');
+  $('pfTotal').textContent = 'Total weight ' + total.toFixed(2) + '%' + (Math.abs(total-100) > .001 ? ' · scaled to 100%' : '');
+  $('pfTail').hidden = $('pfBreakdown').hidden = $('pfDownload').disabled = false;
+  $('pfChart').parentElement.hidden = !hasCharts();
+  const { returns:r, t, threshold:VaR, es:ES, normalized:w, tail, contributions } = risk;
+  const {current,baseline} = result;
+  const {port,assets:picked}=current;
+  const saved = !$('pfReset').hidden;
+  const baseName = saved ? 'Saved mix' : 'Bitcoin only';
+  const describe = mix => mix.assets.map((a,i)=>a.symbol+' '+pctPlain(mix.risk.normalized[i],1)).join(' · ');
+  $('pfBaseLabel').textContent='Baseline · '+(saved ? describe(baseline) : baseName);
+  $('pfPin').disabled=false;
+  $('pfCompare').hidden=false;
+  $('pfSplit').textContent=describe(current);
+  $('pfHoldings').hidden=false;
+  $('pfAmounts').innerHTML=picked.map((c,i)=>
+    '<tr><th>'+esc(c.symbol)+'</th><td>'+pctPlain(w[i],1)+'</td><td>'+usd(amount*w[i],{digits:2})+'</td></tr>').join('');
+  $('pfCashLabel').textContent=cash+'% · '+usd(amount*cash/100,{digits:2});
+  $('pfCash').setAttribute('aria-valuetext',cash+'% cash');
+  const target=M.reserveForVaR(current.fullVaR,amount,budget);
+  $('pfFit').disabled=target==null || target===cash;
+  $('pfFit').textContent=target===cash?'Target met':'Build from VaR';
+  $('pfSuggestion').textContent=target==null ? 'Enter a nonnegative dollar amount.' :
+    'At '+confidence+', the fully invested mix had a one-day VaR of '+usd(amount*current.fullVaR,{digits:2})+
+    '. '+(target===cash?'Current mix matches the target.':target===0?'No cash needed for this budget.':'Target reserve '+target+'% ('+usd(amount*target/100,{digits:2})+').');
+  $('pfFit').onclick=()=>{ $('pfCash').value=target; renderPortfolio(); };
+  const limit=budget/amount;
+  const breaches = r.filter(x=>-x>limit+1e-12);
+  $('pfBudgetResult').textContent=target==null?'Enter a budget to check past losses.':
+    'Losses exceeded '+usd(budget,{digits:2})+' on '+breaches.length+' of '+r.length+
+    ' days.'+(breaches.length?' Average loss on those days was '+usd(-amount*M.mean(breaches),{digits:2})+'.':'')+
+    ' Each day uses the starting investment. Larger future losses are possible.';
   const vol = M.stdev(r) * Math.sqrt(365);
-  const w = picked.map(c => pf.weights.get(c.id) / total);
-  const avgVol = picked.reduce((s, c, i) => s + w[i] * M.stdev(M.simpleReturns(M.alignMany(picked.map(x => x.h)).prices[i])) * Math.sqrt(365), 0);
+  const avgVol = risk.daily.reduce((sum,rs,i) => sum + w[i]*M.stdev(rs)*Math.sqrt(365), 0);
   const end = port.value[port.value.length - 1];
   const dd = M.maxDrawdown(port.value).drawdown;
-  const VaR = M.valueAtRisk(r), ES = M.expectedShortfall(r);
+
   const money = x => usd(x, { digits: 0 });
+  const asUSD=x=>usd(x,{digits:2});
+  const asPct=x=>pctPlain(x,1);
+  const changes=[
+    ['Return',baseline.port.value.at(-1)-1,end-1,asPct,1],
+    ['Max drawdown',M.maxDrawdown(baseline.port.value).drawdown,dd,asPct,1],
+    ['1-day VaR · '+confidence,amount*baseline.risk.threshold,amount*VaR,asUSD,-1],
+    ['Expected shortfall',amount*baseline.risk.es,amount*ES,asUSD,-1]
+  ];
+  $('pfDiff').innerHTML=changes.map(([label,base,now,fmt,direction])=>{
+    const diff=now-base;
+    const rounded=Number((diff*(fmt===asPct?100:1)).toFixed(fmt===asPct?1:2));
+    const delta=fmt===asPct?Math.abs(rounded).toFixed(1)+' pp':asUSD(Math.abs(rounded));
+    return '<tr><th>'+label+'</th><td>'+fmt(base)+'</td><td>'+fmt(now)+'</td><td class="'+cls(rounded*direction)+'">'+(rounded>0?'+':rounded<0?'−':'')+delta+'</td></tr>';
+  }).join('');
   const stats = [
-    ['Value now', money(amount * end), cls(end - 1)],
-    ['1-year return', pct(end - 1, 1), cls(end - 1)],
+    ['Ending value', money(amount * end), cls(end - 1)],
+    ['Period return', pct(end - 1, 1), cls(end - 1)],
+    ['Vs. baseline', (end<baseline.port.value.at(-1)?'−':end>baseline.port.value.at(-1)?'+':'')+asUSD(amount*Math.abs(end-baseline.port.value.at(-1))),cls(end-baseline.port.value.at(-1))],
     ['Annualised volatility', pctPlain(vol, 0)],
     ['Max drawdown', pctPlain(dd, 0), 'down'],
-    ['1-day VaR, 95%', `${money(amount * VaR)} (${pctPlain(VaR, 1)})`, 'down'],
-    ['Expected shortfall, 95%', `${money(amount * ES)} (${pctPlain(ES, 1)})`, 'down'],
+    ['1-day VaR, ' + confidence, `${money(amount * VaR)} (${pctPlain(VaR, 1)})`, 'down'],
+    ['Expected shortfall, ' + confidence, `${money(amount * ES)} (${pctPlain(ES, 1)})`, 'down'],
     ['Sharpe ratio', num(M.sharpe(r, rf))],
     ['Sortino ratio', num(M.sortino(r, rf))],
   ];
-  $('pfStats').innerHTML = stats.map(([k, v, k2]) => `<div><dt>${k}</dt><dd class="${k2 || ''}">${v}</dd></div>`).join('');
-  const benefit = avgVol - vol;
-  const days = r.length;
-  $('pfNote').textContent = picked.length > 1
-    ? `Over ${days} days, this mix swung ${pctPlain(vol, 0)} a year, against ${pctPlain(avgVol, 0)} for the weighted average of the coins on their own. Holding them together cut volatility by ${(benefit * 100).toFixed(1)} percentage points${benefit < 0.03 ? ', a small gain because these coins tend to move together' : ''}. On 1 day in 20 you would have lost more than ${money(amount * VaR)}; on those days the average loss was ${money(amount * ES)}.`
-    : `A single coin has no diversification. On 1 day in 20 you would have lost more than ${money(amount * VaR)} of ${money(amount)}; on those days the average loss was ${money(amount * ES)}.`;
+  const statCards = stats.map(([k, v, k2]) => `<div><dt>${k}</dt><dd class="${k2 || ''}">${v}</dd></div>`);
+  $('valuation').innerHTML = statCards.slice(0,3).join('');
+  $('pfStats').innerHTML = statCards.slice(3).join('');
+  const dollars = x => (x < 0 ? '−' : '') + usd(Math.abs(x * amount), {digits:2});
+  $('pfWindow').textContent = dateLabel(t[0]) + ' – ' + dateLabel(t.at(-1)) + ' · ' + r.length + ' daily returns';
+  const max = Math.max(...contributions.map(Math.abs), 1e-12);
+  const rows = picked.map((c,i) => ({symbol:c.symbol,weight:w[i],loss:contributions[i]}));
+  drawAllocation(rows);
+  $('pfBars').innerHTML = rows.sort((a,b) => b.loss-a.loss).map(row =>
+    `<div class="pf-bar"><b>${esc(row.symbol)}</b><span>${pctPlain(row.weight,1)}</span><i aria-hidden="true"><em style="width:${100*Math.abs(row.loss)/max}%;background:${row.loss<0?'var(--up)':'var(--accent)'}"></em></i><strong>${dollars(row.loss)}</strong></div>`).join('');
+  $('pfExplanation').textContent = 'Average weighted loss on the ' + tail.length + ' days at or beyond portfolio VaR. Negative contributions offset losses.' + (tail.length < 10 ? ' Small sample. Estimates are sensitive to individual days.' : '');
+  const worst = tail[0];
+  $('pfNote').textContent = `The worst day was ${dateLabel(worst.date)} (${pct(-worst.loss,2)}). On a fixed ${money(amount)} exposure, average loss across the tail was ${dollars(ES)}.` +
+    (picked.length>1 ? ` Annualized volatility was ${pctPlain(vol,1)}, versus ${pctPlain(avgVol,1)} for the weighted average of individual volatilities.` : '');
+  if (cash===100) {
+    $('pfNote').textContent='Cash earns zero in this simulation. Every day has the same return, so all days tie at the threshold.';
+    $('pfExplanation').textContent='All daily losses were zero. The reserve is held in cash throughout.';
+  }
+  const headings = ['Date (UTC)','Portfolio loss',...picked.map(c=>c.symbol)];
+  $('pfDays').innerHTML = '<thead><tr>'+headings.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+    tail.map(day=>'<tr><td>'+esc(day.date)+'</td>'+[day.loss,...day.components].map(x=>'<td>'+dollars(x)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+  $('pfDownload').onclick = () => {
+    const header = ['Date UTC','Confidence','Notional USD','Portfolio loss USD',...picked.map((c,i)=>c.symbol.replace(/[^A-Za-z0-9]/g,'')+' loss USD ('+pctPlain(w[i],4)+')')];
+    const csv = [header,...tail.map(day=>[day.date,confidence,amount,...[day.loss,...day.components].map(x=>(x*amount).toFixed(6))])].map(row=>row.join(',')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    link.download = 'portfolio-tail-'+confidence+'-'+t.at(-1)+'.csv';
+    link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
   if (!hasCharts()) return;
-  const map = bench ? new Map(bench.t.map((t, i) => [t, bench.value[i] / bench.value[bench.t.indexOf(port.t[0])]])) : new Map();
   const data = { labels: port.t, datasets: [
-    { label: 'Portfolio', data: port.value.map(v => v * amount), borderColor: css('--accent'), borderWidth: 2.25, pointRadius: 0, tension: 0 },
-    ...(bench && !(picked.length === 1 && picked[0].id === BTC) ? [{ label: 'Bitcoin only', data: port.t.map(t => (map.get(t) ?? null) * amount), borderColor: css('--grey'), borderWidth: 1.5, borderDash: [5, 3], pointRadius: 0, tension: 0 }] : []),
+    { label: 'Portfolio', data: port.value.map(v => v * amount), fill: 'start',
+      backgroundColor({chart}) {
+        if (!chart.chartArea) return 'transparent';
+        const {top,bottom}=chart.chartArea;
+        const wash=chart.ctx.createLinearGradient(0,top,0,bottom);
+        wash.addColorStop(0,'#3b789542');
+        wash.addColorStop(1,'#4a809500');
+        return wash;
+      }, borderColor: css('--accent'), borderWidth: 2.25, pointRadius: 0, tension: 0 },
+    { label: baseName, data: baseline.port.value.map(v=>v*amount), borderColor: css('--grey'), borderWidth: 1.5, borderDash: [5, 3], pointRadius: 0, tension: 0 },
   ] };
   const options = {
     responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
@@ -544,7 +714,7 @@ function renderPortfolio() {
     scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: innerWidth < 640 ? 4 : 6, maxRotation: 0, callback(v) { return new Date(this.getLabelForValue(v) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } } },
       y: { position: 'right', ticks: { maxTicksLimit: 5, callback: v => money(v) } } },
   };
-  if (pf.chart) { pf.chart.data = data; pf.chart.options = options; pf.chart.update(); }
+  if (pf.chart) { pf.chart.data = data; pf.chart.options = options; pf.chart.update('none'); }
   else pf.chart = new Chart($('pfChart'), { type: 'line', data, options });
 }
 
@@ -568,33 +738,74 @@ function wire() {
   document.querySelectorAll('.ranges button').forEach(b => b.addEventListener('click', () => { state.range = +b.dataset.d; renderDetail(); }));
   window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== state.selected) select(id); });
   document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => pfPreset(b.dataset.preset)));
-  ['pfAmount', 'pfRf'].forEach(id => $(id)?.addEventListener('input', renderPortfolio));
+  $('pfPin')?.addEventListener('click',()=>{
+    pf.base={weights:new Map(pf.weights),cash:$('pfCash').valueAsNumber};
+    $('pfReset').hidden=false;
+    renderPortfolio();
+  });
+  $('pfReset')?.addEventListener('click',()=>{
+    pf.base=bitcoinBase();
+    $('pfReset').hidden=true;
+    renderPortfolio();
+  });
+  ['pfAmount', 'pfRf', 'pfLevel', 'pfCash', 'pfBudget'].forEach(id => $(id)?.addEventListener('input', renderPortfolio));
   $('coinPick')?.addEventListener('change', e => select(e.target.value));
 }
 
 async function refresh() {
   const snapMarkets = state.snapshot ? null : await loadSnapshot();
   await loadMarkets(snapMarkets);
-  renderStatus(); renderKpis(); renderTable();
+  renderStatus(); renderKpis(); renderTable(); fillWeeks();
   const c = state.coins.find(x => x.id === state.selected);
-  if (c && $('dPrice')) $('dPrice').textContent = usd(c.price);
+  if (!c && $('dPrice')) {renderDetail();return;}
+  if (c && $('dPrice')) {
+    $('dPrice').textContent = usd(c.price);
+    $('dChange').innerHTML = '<span class="'+cls(c.ch24)+'">'+pct(c.ch24,2)+'</span> <span class="muted small">24h</span>';
+  }
 }
 
 async function start() {
   chartDefaults();
   wire();
   skeleton();
-  try {
-    const snapMarkets = await loadSnapshot();
-    await loadMarkets(snapMarkets);
-  } catch {
-    renderStatus(true);
-    if ($('rows')) $('rows').innerHTML = '<tr><td colspan="9">Prices could not be loaded. The free data API may be busy; try again in a minute.</td></tr>';
-    return;
+  const page=document.body.dataset.page;
+  const quotes=['market','coin'].includes(page);
+  const snap = await loadSnapshot();
+  if (snap) {
+    state.coins=snap.coins.map(c=>enrich({...c}));
+    state.source='snapshot';
+    state.updated=new Date(snap.generated);
+  } else if (quotes) {
+    try {await loadMarkets(null);} catch {renderStatus(true);}
   }
-  renderStatus(); renderKpis(); renderTable(); renderPicker();
-  renderDetail(); renderScatter(); renderHeat(); renderRiskTable(); pfPreset('6040');
-  setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, REFRESH_MS);
+  if(!state.coins.length) {
+    renderStatus(true);
+    for(const id of ['pfTotal','miningStatus','btStatus','focusNote','chartNote']) {
+      if($(id))$(id).textContent='Could not load the data. Check the server and reload.';
+    }
+    if($('rows'))$('rows').innerHTML='<tr><td colspan="9">No quotes available.</td></tr>';
+    throw new Error('No market data available');
+  }
+  renderStatus();
+  const btc=state.snapshot?.coins[BTC];
+  const eligible=riskCoins();
+  if (page==='portfolio') {
+    pfPreset('6040');
+  } else if (page==='risk') {
+    riskView(eligible);
+    renderScatter();renderHeat();renderRiskTable();
+  } else if (page==='mining') {
+    miningView(btc);
+  } else if (quotes) {
+    renderKpis();renderTable();renderDetail();
+    marketView(btc,eligible.length);
+    fillWeeks();
+    if(snap) refresh().catch(()=>renderStatus(true));
+    setInterval(()=>{if(!document.hidden)refresh().catch(()=>renderStatus(true));},REFRESH_MS);
+  }
 }
 
-start();
+start().then(()=>window.dispatchEvent(new Event('dashboard-ready'))).catch(error=>{
+  console.error('Dashboard startup failed', error);
+  window.dispatchEvent(new Event('dashboard-failed'));
+});

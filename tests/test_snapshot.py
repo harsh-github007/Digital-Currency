@@ -124,3 +124,25 @@ def test_load_previous_handles_missing_or_bad_file(tmp_path):
     assert snapshot.load_previous(tmp_path) == {}
     (tmp_path / "history.json").write_text("not json")
     assert snapshot.load_previous(tmp_path) == {}
+
+
+def test_excludes_current_utc_day_before_window_selection():
+    stamp = snapshot.datetime(2026, 1, 5, 14, 0, tzinfo=snapshot.timezone.utc)
+    dates = [snapshot.datetime(2026, 1, i, tzinfo=snapshot.timezone.utc) for i in range(1, 7)]
+    rows = [(date.timestamp()*1000, date.day, 50) for date in dates]
+    closed = snapshot.to_series(rows, days=2, as_of=stamp)
+    assert closed["p"] == [2, 3, 4]
+    assert closed["t"][-1] == "2026-01-04"
+
+
+def test_missing_assets_get_their_own_short_history():
+    def history(url):
+        if "/historical?" in url:
+            value = 40 if 'leo-leo-token' in url else 60
+            return [{"timestamp": f"2025-01-{i:02d}T00:00:00Z", "price": value+i} for i in range(1, 9)]
+        return fake_api(url)
+
+    _, series = snapshot.build(get_json=history, pause=0, previous={})
+    assert series['wbtc-wrapped-bitcoin']['p'][-1] == 68
+    assert series['leo-leo-token']['p'][-1] == 48
+    assert series['btc-bitcoin']['source'] == 'Kraken'

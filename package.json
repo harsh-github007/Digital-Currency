@@ -2,5 +2,10 @@
   "name": "digital-currency",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test tests/metrics.test.mjs tests/sources.test.mjs tests/risk.test.mjs" }
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "preview": "python3 scripts/preview.py",
+    "research": "python3 research/build.py",
+    "test:research": "python3 -m pytest -q tests research/test_models.py"
+  }
 }

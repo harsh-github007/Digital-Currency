@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mining cost and risk models | Crypto Risk Monitor</title>
+  <meta name="description" content="Out-of-sample cryptocurrency research covering mining costs, volatility, tail risk, regimes, market factors and allocation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crypto Risk Monitor: the top 30 digital assets">
+  <meta property="og:description" content="Live prices, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations and a portfolio builder for the 30 largest cryptocurrencies.">
+  <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=8">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#213E54">
+  <link rel="stylesheet" href="assets/style.css?v=26">
+  <link rel="stylesheet" href="assets/desk.css?v=26">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23213E54%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+</head>
+<body data-page="research">
+  <header class="wrap masthead">
+    <a class="brand" href="index.html"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="4" fill="#213e54"/><path d="M7 23 Q12 14 15 21 T22 18 T33 11 M7 29 Q12 20 15 27 T22 24 T33 17" stroke="white" stroke-linecap="round" stroke-width="2.2" fill="none"/></svg>Risk Monitor</a>
+    <div class="utility"><button id="how" aria-haspopup="dialog">How to use</button></div>
+    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coins</a><a href="risk.html">Risk lab</a><a href="portfolio.html">Portfolio</a><a href="mining.html">Mining</a><a href="research.html" aria-current="page">Research</a><a href="method.html">Method</a></nav>
+  </header>
+
+  <main class="wrap manuscript">
+    <section class="opening" aria-labelledby="title">
+      <div>
+        <h1 id="title">Does the cost of mining help forecast Bitcoin returns?</h1>
+        <p>Research note, 14 December 2026. A test of production costs and five comparisons of market risk models.</p>
+        <div class="page-links"><a href="research.html">Interactive results ↗</a><a href="research/crypto-risk-paper.pdf">Springer PDF ↓</a><span class="status" data-mode="snapshot" id="status" role="status"><i></i><span>Archived data</span></span></div>
+      </div>
+    </section>
+    <section class="abstract"><h2>Abstract</h2><p>Against an expanding historical mean, seven variants of a mining-cost signal all increased squared forecast error. The central specification lost 4.93% in relative terms across 51 monthly predictions. A paired block interval includes zero. The test offers little evidence for treating the modeled production cost as a short-term trading signal. Operating costs remain useful for comparing production decisions. In the separate variance study, exponential weighting achieved the lowest loss on the test year.</p></section>
+    <div class="paper-grid">
+      <nav aria-label="Paper sections">
+        <a href="#mining">01 &nbsp; Production costs</a><a href="#dispatch">02 &nbsp; Operating flexibility</a>
+        <a href="#vol">03 &nbsp; Volatility</a><a href="#tail">04 &nbsp; Extreme losses</a>
+        <a href="#regimes">05 &nbsp; Regimes</a><a href="#factors">06 &nbsp; Common factors</a>
+        <a href="#allocation">07 &nbsp; Allocation</a><a href="#sources">08 &nbsp; Sources</a>
+      </nav>
+      <article>
+        <section id="mining">
+          <div class="kicker">01 &nbsp; / &nbsp; Primary hypothesis</div>
+          <h2>Production costs and future returns</h2>
+          <p>Hayes’s <a href="https://www.sciencedirect.com/science/article/pii/S0736585315301118">production-cost study</a> motivates a narrower forecasting question. If Bitcoin trades above the modeled full cost of production, does that gap contain information about its next monthly log return? Price can also attract miners and change difficulty. Predictive association cannot establish which mechanism came first.</p>
+          <h3>Data and construction</h3>
+          <p>We combine daily BTC prices, block counts, issuance and transaction fees from <a href="https://github.com/coinmetrics/data">Coin Metrics</a> with <a href="https://www.blockchain.com/explorer/charts/difficulty">Blockchain.com difficulty</a> and monthly <a href="https://www.eia.gov/opendata/browser/electricity/retail-sales">EIA industrial retail electricity prices</a>. January 2018 through April 2026 yields 100 complete months. Missing difficulty values on November 13–15, 2025 leave 3,039 usable production days. All price observations are preserved.</p>
+          <p>Normalize to one TH/s running continuously. Let D be daily difficulty and B be actual issuance plus user fees per block in BTC. With a 2% pool charge the expected daily net output is approximately</p>
+          <div class="equation">q = 86,400 × 10¹² × B × 0.98 / (2³² × D)</div>
+          <p>The approximation follows the <a href="https://en.bitcoin.it/wiki/Difficulty">difficulty convention</a>. Rewards vary with fees and actual issuance, including historical halvings. Average q across valid days in a month. E is a tariff in dollars per kWh three months earlier, J is joules per TH, and A is equipment cost per TH/s. Let a = 0.08 / (1 − 1.08⁻³) be the annual capital recovery factor.</p>
+          <div class="equation">C = (24 × 1.12 × J × E / 1,000 + 0.001 + aA / 365) / mean(q)</div>
+          <p>Starting in January 2018, J begins at 90 and declines by 18% annually in the central case. A starts at $35 and declines 10% annually. Fractional years apply monthly. The $0.001 term is daily overhead. These technology curves, facility multiplier and energy shares are assumptions. The <a href="https://ccaf.io/cbnsi/cbeci/methodology">Cambridge electricity methodology</a> discusses uncertainty in hardware mix. Retail tariffs are proxies for private contracts.</p>
+          <p>We assign 50%, 30% and 20% of electricity consumption to Texas, Washington and New York. These illustrative shares describe a three-state fleet. Equal treatment of each state with a median answers a different question. A global estimate would require geographically representative mining energy shares and contracts.</p>
+          <h3>Forecast protocol</h3>
+          <div class="equation">r(t+1) = α + β log[P(t) / C(t)] + ε(t+1)</div>
+          <p>Fit ordinary least squares on the first 48 completed predictor–outcome pairs, then extend the training set one month at a time. The first predicted return is February 2022. Each benchmark uses the same available returns. R² below is 1 minus model squared error divided by benchmark squared error, summed over the 51 later months.</p>
+          <div class="table-scroll"><table class="tbl"><thead><tr><th>Power assumption</th><th>Efficiency gain</th><th>Test R²</th></tr></thead>
+          <tbody><tr><td>Three-state blend</td><td>12%</td><td>−8.31%</td></tr>
+          <tr><td>Three-state blend</td><td>18%</td><td>−4.93%</td></tr>
+          <tr><td>Three-state blend</td><td>24%</td><td>−1.74%</td></tr>
+          <tr><td>Texas</td><td>18%</td><td>−3.17%</td></tr>
+          <tr><td>Washington</td><td>18%</td><td>−6.59%</td></tr>
+          <tr><td>New York</td><td>18%</td><td>−6.83%</td></tr>
+          <tr><td>Three-state median</td><td>18%</td><td>−5.08%</td></tr></tbody></table></div>
+          <p>The blend’s central monthly root mean squared error was 15.83%, compared with 15.45% for the expanding mean and 15.36% for zero. A 3,000-draw circular block bootstrap, sampling six consecutive months of paired squared-error differences, gives a descriptive 95% interval of [−0.00167, 0.00423] in squared log returns. This resamples fixed forecasts without re-estimating coefficients. The result is inconclusive about a population advantage.</p>
+          <p>Historical revisions may remain despite the publication lag. The experiment lacks real-time vintages, facility-level hardware purchases and contract tariffs. The seven variants share outcomes and are dependent. Their ranking is exploratory.</p>
+          <a href="research.html#mining">Inspect the monthly series ↗</a>
+        </section>
+        <section id="dispatch">
+          <div class="kicker">02 &nbsp; / &nbsp; Decision model</div><h2>The option to pause</h2>
+          <p>Following the operating-option interpretation of <a href="https://arxiv.org/abs/2002.11064">Yaish and Zohar</a>, consider a separate two-site simulation with editable site parameters. Each monthly decision uses only prices observed at the start of that month. Both policies incur the same daily capital charge K. If daily revenue R falls below avoidable costs V, pausing saves V − R.</p>
+          <div class="equation">PV gain = Σₘ (365 / 12) × Σᵢ max(Vᵢₘ − Rᵢₘ, 0) / (1 + r)ᵐ⁄¹²</div>
+          <p>We sample 2,500 paired paths, with BTC following geometric Brownian motion. A common log power shock X follows dX = −κX dt + σ dW. The exact Gaussian transition is used. Multiplying each site’s trend by exp[X − Var(X)/2] preserves its mean. Price and power shocks have adjustable correlation.</p>
+          <p>Difficulty evolves around its compound growth trend with a separate lognormal shock. An optional competition parameter adds λ tanh(log(revenue / avoidable cost)) to the following month’s annualized log drift. This heuristic feedback illustrates entry and exit pressure. It does not solve a market-clearing equilibrium. First-month inputs are known. Capital and hardware are fixed for one year, with zero start-up costs. Central differences use identical shocks.</p>
+          <p>Operating flexibility cannot underperform compulsory operation in this frictionless setup. A positive gain can accompany a loss after capital costs. Results are physical scenarios, without a replication argument or risk-neutral BTC valuation.</p>
+          <a href="mining.html">Change the operating assumptions ↗</a>
+        </section>
+        <section id="vol">
+          <div class="kicker">03 &nbsp; / &nbsp; Forecast accuracy</div><h2>Volatility forecasts</h2>
+          <p>Use daily BTC log returns in percentage points. Estimation spans May 25, 2022 to May 23, 2025. The next 365 days end on May 23, 2026. Assume zero conditional mean. Initialize variance from the first 30 squared returns and omit those observations from the Gaussian quasi-likelihood. Fit once, freeze parameters and update states each day using only previous returns.</p>
+          <div class="equation">GARCH &nbsp; h′ = ω + α r² + β h<br>EGARCH &nbsp; log h′ = ω + β log h + α (|z| − √(2/π)) + γ z<br>z = r / √h &nbsp; · &nbsp; QLIKE = mean(log h + r²/h)</div>
+          <p>GARCH gives (ω, α, β) = (1.6822, 0.1371, 0.6188). EGARCH gives (ω, α, β, γ) = (0.4966, 0.3129, 0.7503, −0.0460), with log variance clipped to ±12 for numerical stability. EWMA uses 0.94 decay. The rolling benchmark averages 30 squared returns. Lower QLIKE is better within this sample.</p>
+          <p>EWMA scored 2.4764, EGARCH 2.4867, GARCH 2.5019 and rolling variance 2.5422. Daily squared returns are a noisy volatility proxy. We did not test whether minor performance differences persist across other years.</p>
+          <h3>Separate stochastic volatility scenario</h3>
+          <p>A <a href="https://doi.org/10.1093/rfs/6.2.327">Heston-style diffusion</a> uses a 14-day annualized realized variance proxy and full-truncation Euler steps. An AR(1) fit on the full 1,460-day window supplies mean reversion and long-run variance. Standardized residuals supply volatility of variance and shock correlation. Overlapping observations bias these estimates. The 8,000 simulated paths have zero price drift. They illustrate 30-day dispersion after the sample and do not enter the comparison above.</p>
+          <a href="research.html#vol">Compare daily estimates ↗</a>
+        </section>
+        <section id="tail">
+          <div class="kicker">04 &nbsp; / &nbsp; Loss distribution</div><h2>Extreme losses and co-movement</h2>
+          <p>On 3,795 training returns starting in January 2015, fit a generalized Pareto distribution to simple losses above u, with location zero for excesses. Following the <a href="https://faculty.washington.edu/ezivot/econ589/EVT_Mcneil_Frey_2000.pdf">extreme-value approach</a>, let p be the empirical exceedance rate, ξ the shape and σ the scale.</p>
+          <div class="equation">VaR(c) = u + σ / ξ × [(p / (1 − c))<sup>ξ</sup> − 1]<br>ES(c) = VaR(c) + [σ + ξ(VaR(c) − u)] / (1 − ξ)</div>
+          <p>Use the logarithmic limit at ξ = 0. ES requires ξ below one. At the 95th threshold, 190 excesses gave ξ = 0.1085, 99% VaR of 10.09% and ES of 13.58%. The fitted and empirical VaRs each had one strict breach in the 365-day test. Extreme quantiles are weakly identified here.</p>
+          <p>The shorter eight-asset panel below supplies a separate BTC/ETH study. Transform training Kendall τ into ρ = sin(πτ/2). Simulate 100,000 bivariate Gaussian and five-degree Student t copula pairs. The joint 5% probability was 3.26% versus 3.61%, compared with five joint breaches of fixed training cutoffs in 120 days. Marginal shifts complicate comparisons.</p>
+          <a href="research.html#tail">Test the thresholds ↗</a>
+        </section>
+        <section id="regimes">
+          <div class="kicker">05 &nbsp; / &nbsp; Regime detection</div><h2>Filtering stress states</h2>
+          <p>Estimate a two-state hidden Markov model with zero-mean Gaussian emissions using 65 expectation-maximization iterations on the same 1,095-day variance training window. Afterward, forward filtering updates state probabilities at each close. The next forecast uses the transition matrix before observing the next return.</p>
+          <p>The low and high states correspond to annualized volatility of 23.3% and 74.7%. The one-step variance QLIKE was 2.5912. Separately, binary segmentation of the test window found a break on September 25, 2025 by minimizing segment length times log mean squared return. Splits require 30 observations per side and an improvement above 3 log(365). This retrospective rule uses later data and cannot issue live alerts.</p>
+          <a href="research.html#regimes">Inspect filtered probabilities ↗</a>
+        </section>
+        <section id="factors">
+          <div class="kicker">06 &nbsp; / &nbsp; Common exposure</div><h2>Market factors</h2>
+          <p>For BTC, ETH, SOL, XRP, BNB, LINK, ADA and DOGE, the archived market snapshot gives 364 shared daily returns ending December 12, 2026. Freeze the first 244 observations’ means, standard deviations and correlation eigenvectors. Project the final 120 standardized observations onto those directions. Resolve arbitrary signs with a nonnegative BTC loading.</p>
+          <p>The first eigenvector captured 85.43% of training variance and 83.07% of test squared projections. Network edges use training correlations. The sample is selected retrospectively and contains no protection against survivorship bias.</p>
+          <a href="research.html#factors">View the correlation network ↗</a>
+        </section>
+        <section id="allocation">
+          <div class="kicker">07 &nbsp; / &nbsp; Portfolio design</div><h2>Allocation after costs</h2>
+          <p>Estimate annualized sample means μ and covariance Σ on the 244 training returns. Freeze target weights. For Markowitz maximize wᵀμ − 1.5 wᵀΣw. The robust alternative subtracts 0.5√(wᵀΣw). Minimum variance minimizes wᵀΣw. These portfolios and the Bayesian portfolio are long-only, fully invested and capped at 45% per asset.</p>
+          <p>For <a href="https://doi.org/10.2469/faj.v48.n5.28">Black–Litterman</a> use equilibrium prior 3Σwₑ for equal weights, τ = 0.05 and a single assumed annual BTC minus ETH outperformance view of five percentage points with uncertainty equal to its prior variance. Risk parity solves the uncapped positive log-barrier problem and normalizes the solution. The sixth portfolio holds equal weights.</p>
+          <p>Each day, charge 0, 10 or 50 basis points on half the absolute difference between drifted and target weights. At 10 bp, equal weights lost 24.57% over the holdout. Minimum variance lost 25.34% with lower annualized volatility. Robust and Markowitz landed on the same constrained solution. Costs omit spreads beyond the modeled rate, entry and liquidation. A short test and a subjective view limit generalization.</p>
+          <a href="research.html#allocation">Compare allocation outcomes ↗</a>
+        </section>
+        <section id="sources">
+          <div class="kicker">08 &nbsp; / &nbsp; Reproduction</div><h2>Data and limitations</h2>
+          <p>The archive uses <a href="https://github.com/coinmetrics/data">Coin Metrics Community Data</a> under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, with dates and fields selected and values rounded, merged with <a href="https://www.blockchain.com/explorer/charts/difficulty">Blockchain.com difficulty</a> and <a href="https://www.eia.gov/opendata/browser/electricity/retail-sales">EIA retail electricity sales</a>. The separate cross-asset panel comes from the project’s December 13 snapshot, excluding the unfinished UTC candle.</p>
+          <p>All scores refer to archived samples. Model selection and historical revisions make these retrospective experiments. The local repository includes the input tables, Python estimators, fixed seeds and test code. See the README for reproduction commands. This work is independent research and provides no investment recommendation.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap foot-in"><span><b>Crypto Risk Monitor</b> &middot; Independent research</span><span>Educational research. Historical outcomes and simulations cannot predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+
+
+
+  <script src="assets/startup.js?v=26"></script>
+  <script type="module" src="assets/motion.js?v=26"></script>
+  <script type="module" src="assets/sketch.js?v=26"></script>
+  <script type="module" src="assets/usage.js?v=26"></script>
+</body>
+</html>

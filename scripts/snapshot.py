@@ -34,7 +34,7 @@ OUT = Path(__file__).resolve().parent.parent / "data"
 # Tokens that wrap or stake another coin and simply track its price (kept in sync with assets/sources.js).
 WRAPPED = {
     "steth-lido-staked-ether": "ETH", "wsteth-wrapped-liquid-staked-ether-20": "ETH", "weeth-wrapped-eeth": "ETH",
-    "weth-weth": "ETH", "wbtc-wrapped-bitcoin": "BTC", "cbbtc-coinbase-wrapped-btc": "BTC",
+    "wbeth-wrapped-beacon-eth": "ETH", "weth-weth": "ETH", "wbtc-wrapped-bitcoin": "BTC", "cbbtc-coinbase-wrapped-btc": "BTC",
 }
 KRAKEN_NAMES = {"BTC": "XBT", "DOGE": "XDG"}
 
@@ -92,11 +92,12 @@ def from_paprika(c):
     }
 
 
-def to_series(rows, days=DAYS):
+def to_series(rows, days=DAYS, as_of=None):
     """[(ms, close, usd_volume), ...] -> {t, p, v}, one point per UTC day, last days+1 days."""
+    cutoff = (as_of or datetime.now(timezone.utc)).astimezone(timezone.utc).date()
     by_day = {}
     for ms, close, vol in rows:
-        if close and close > 0:
+        if close and close > 0 and datetime.fromtimestamp(ms / 1000, tz=timezone.utc).date() < cutoff:
             by_day[datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")] = (close, vol or 0)
     t = sorted(by_day)[-(days + 1):]
     return {"t": t, "p": [float(f"{by_day[d][0]:.6g}") for d in t], "v": [round(by_day[d][1]) for d in t]}
@@ -135,7 +136,7 @@ class History:
         return rows
 
     def binance_us(self, symbol):
-        return [(k[0], float(k[4]), float(k[7])) for k in self.get(f"{BINANCE_US}/klines?symbol={symbol}USDT&interval=1d&limit=366")]
+        return [(k[0], float(k[4]), float(k[7])) for k in self.get(f"{BINANCE_US}/klines?symbol={symbol}USDT&interval=1d&limit=367")]
 
     def fetch(self, symbol):
         for name, fn in (("Kraken", self.kraken), ("Coinbase", self.coinbase), ("Binance.US", self.binance_us)):
@@ -156,15 +157,46 @@ def load_previous(out=OUT):
         return {}
 
 
+def paprika_history(rows, as_of):
+    """Short market history by unique asset ID, including wrapped assets."""
+    points = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("timestamp") or not row.get("price"):
+            continue
+        stamp = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
+        points.append((stamp.timestamp()*1000, float(row["price"]), float(row.get("volume_24h") or 0)))
+    result = to_series(points, days=44, as_of=as_of)
+    if len(result["t"]) < 8:
+        return None
+    dates = [datetime.fromisoformat(d) for d in result["t"][-8:]]
+    if dates[-1] - dates[0] != timedelta(days=7):
+        return None
+    return {**result, "source": "CoinPaprika"}
+
+
+def weekly_fallback(coin, get_json, as_of):
+    start = (as_of - timedelta(days=44)).date()
+    url = f"{PAPRIKA}/tickers/{coin['id']}/historical?start={start}&interval=1d"
+    try:
+        return paprika_history(get_json(url), as_of)
+    except (OSError, ValueError, TypeError, RuntimeError, KeyError) as exc:
+        print(f"  Short history unavailable for {coin['id']}: {exc}", file=sys.stderr)
+        return None
+
+
 def build(get_json=get, pause=PAUSE, previous=None):
     coins = [from_paprika(c) for c in get_json(f"{PAPRIKA}/tickers?quotes=USD&limit={TOP_N}")]
     previous = load_previous() if previous is None else previous
     hist, history, kept = History(get_json), {}, 0
     for i, c in enumerate(coins):
-        if c["kind"] == "wrapped":
-            continue
         time.sleep(pause if i else 0)
-        h = hist.fetch(c["symbol"])
+        h = None if c["kind"] == "wrapped" else hist.fetch(c["symbol"])
+        if not h or len(h['p']) < 8:
+            short = weekly_fallback(c, get_json, datetime.now(timezone.utc))
+            previous_coin = previous.get(c["id"])
+            # Never replace a long research series with a short display fallback.
+            if short and (not previous_coin or len(previous_coin["p"]) < 360):
+                h = short
         if h:
             history[c["id"]] = {"symbol": c["symbol"], "name": c["name"], **h}
             note = h["source"]

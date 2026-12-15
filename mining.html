@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitcoin mining economics · Crypto Risk Monitor</title>
+  <meta name="description" content="Compare five mining equipment vintages and run 2,500 paired scenarios for the option to pause.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bitcoin mining economics · Crypto Risk Monitor">
+  <meta property="og:description" content="Power costs, hardware efficiency and the option to pause mining.">
+  <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=8">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#213E54">
+  <link rel="stylesheet" href="assets/style.css?v=26">
+  <link rel="stylesheet" href="assets/desk.css?v=26">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23213E54%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+</head>
+<body data-page="mining">
+  <header class="wrap masthead">
+    <a class="brand" href="index.html"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="4" fill="#213e54"/><path d="M7 23 Q12 14 15 21 T22 18 T33 11 M7 29 Q12 20 15 27 T22 24 T33 17" stroke="white" stroke-linecap="round" stroke-width="2.2" fill="none"/></svg>Risk Monitor</a>
+    <div class="utility"><button id="how" aria-haspopup="dialog">How to use</button></div>
+    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coins</a><a href="risk.html">Risk lab</a><a href="portfolio.html">Portfolio</a><a href="mining.html" aria-current="page">Mining</a><a href="research.html">Research</a><a href="method.html">Method</a></nav>
+  </header>
+
+  <main class="wrap">
+    <section class="opening" aria-labelledby="title">
+      <div>
+        <h1 id="title">Bitcoin mining costs</h1>
+        <p>Change the power price at each site to see when pausing production saves money. Both sites are hypothetical.</p>
+        <div class="page-links"><a href="research.html#mining">Test mining costs against historical returns ↗</a><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div>
+      </div>
+    </section>
+    <p id="miningStatus" role="status">Loading the last complete BTC close…</p>
+    <div class="mining-grid" hidden id="lab">
+      <aside class="settings">
+        <div class="settings-head"><h2>Assumptions</h2><button id="resetMine">Reset</button></div>
+        <label class="case">Scenario <select id="scenario"><option value="base">Base case</option><option value="cheap">Cheaper equipment</option><option value="shock">Power shock</option><option value="tight">Higher difficulty</option><option disabled value="custom">Custom</option></select></label>
+        <div id="controls"></div>
+      </aside>
+      <div class="model">
+        <div class="decision"><h2 id="decision">Operating decision</h2><span>Year 1</span></div>
+        <figure class="schematic" aria-labelledby="flowTitle">
+          <figcaption id="flowTitle">Power dispatch <span>Year 1 &nbsp; / &nbsp; Reference price</span></figcaption>
+          <svg viewBox="0 0 690 144" role="img" aria-label="Power flows from the grid through active mining equipment to expected Bitcoin output">
+            <defs>
+              <g id="rig" stroke-linejoin="round">
+                <path d="M0 8 17 0H78L62 8Z M0 8H62V43H0ZM62 8 78 0V34L62 43Z" fill="#302b42"/>
+                <circle cx="18" cy="25.5" r="12"/><circle cx="46" cy="25.5" r="12"/>
+                <path d="M6 25.5H30M18 13.5V37.5M34 25.5H58M46 13.5V37.5M66 14L74 10M66 19L74 15M66 24L74 20M66 29L74 25"/>
+              </g>
+            </defs>
+            <g class="wireframe">
+              <path class="trace" d="M47 106 68 26 91 106M58 67H80L51 96H87L57 67M54 83 78 60H59L83 83M44 46 68 32 94 46H44M36 60 68 46 101 60H36M44 46V53M94 46V53M36 60V66M101 60V66M34 106H105"/>
+              <circle class="trace" cx="612" cy="69" r="32"/><circle class="trace" cx="612" cy="69" r="26" stroke-dasharray="2 3"/>
+              <path class="trace" d="M600 55H615Q633 62 615 69Q634 78 615 83H600M606 55V83M609 50V55M616 50V55M609 83V88M616 83V88M606 69H615"/>
+              <g id="siteA" class="flow">
+                <path class="trace" d="M102 64H132Q145 64 145 50V42Q145 32 157 32H295M373 32H521Q534 32 534 46V53Q534 64 548 64H580"/>
+                <path class="pulse" d="M102 64H132Q145 64 145 50V42Q145 32 157 32H295M373 32H521Q534 32 534 46V53Q534 64 548 64H580"/>
+                <use href="#rig" x="295" y="10"/>
+                <text x="165" y="23">Site A</text><text x="392" y="23" id="aRun">—</text>
+              </g>
+              <g id="siteB" class="flow">
+                <path class="trace" d="M102 73H132Q145 73 145 86V99Q145 110 157 110H295M373 110H521Q534 110 534 97V86Q534 73 548 73H580"/>
+                <path class="pulse" d="M102 73H132Q145 73 145 86V99Q145 110 157 110H295M373 110H521Q534 110 534 97V86Q534 73 548 73H580"/>
+                <use href="#rig" x="295" y="88"/>
+                <text x="165" y="101">Site B</text><text x="392" y="101" id="bRun">—</text>
+              </g>
+            </g>
+            <text x="68" y="132" text-anchor="middle">Grid</text><text x="612" y="132" text-anchor="middle">BTC</text>
+          </svg>
+          <div class="dispatch-output" id="activeEnergy"></div>
+        </figure>
+        <div class="kpis" id="miningKpis"></div>
+        <h2>Cost per bitcoin by equipment year</h2>
+        <div class="analysis-plot"><canvas id="cost" aria-label="Five vintage comparisons of cash and full production costs against one BTC reference price"></canvas></div>
+        <p id="dispatchNote" class="reading"></p>
+        <div class="table-scroll" tabindex="0" aria-label="Five-year scenario results"><table class="tbl" id="vintages"></table></div>
+        <p class="src">Unit costs assume both sites run. Active sites and daily savings use the dispatch decision at the reference price. The tariff midpoint gives each site equal weight. The blend weights each kWh equally.</p>
+        <h2>What is the option to pause worth?</h2>
+        <p>Compare always running both sites with deciding each month. The same 2,500 simulated paths drive both policies over one year.</p>
+        <div class="kpis" id="simKpis"></div>
+        <div class="analysis-plot"><canvas id="distribution" aria-label="Distribution of discounted annual results for fixed and flexible operation"></canvas></div>
+        <p id="simNote" class="reading" role="status"></p>
+        <h2>What moves the result?</h2>
+        <div class="table-scroll"><table class="tbl" id="sensitivities"></table></div>
+        <p class="src">Compare the same paths at +1% and −1% of each starting input. Half the difference estimates a local USD response to a 1% increase. Switching decisions can change at the boundary.</p>
+        <div class="actions"><button class="primary" id="saveCosts">Export costs ↓</button><button id="savePaths">Export paths ↓</button></div>
+      </div>
+    </div>
+    <section class="section method">
+      <h2 class="rule">Research notes</h2>
+      <div class="methods-grid">
+        <div><h3>Power and computing</h3><p>Site A operates 100 TH/s at 18 J/TH, 95% uptime and PUE 1.10. Site B runs 60 TH/s at 24 J/TH, 90% uptime and PUE 1.18. Daily kWh equals 24 × TH/s × J/TH × uptime × PUE ÷ 1,000. Total spend divided by total kWh gives the blended tariff. Neither site represents the global network.</p></div>
+        <div><h3>Expected BTC</h3><p>Divide daily hashes by approximately 2³² × difficulty. Multiply by subsidy plus transaction fees per block and deduct the pool fee. A hypothetical subsidy cut halves 3.125 BTC at the chosen vintage. Actual rewards follow block height. The pool pays expected output without lottery risk.</p></div>
+        <div><h3>Cash and capital</h3><p>Each site pays power plus $0.001 per TH/s daily in avoidable overhead. Hardware costs $14 and $11 per TH/s initially. Recover capital over three years with equal annual payments divided by 365. Each vintage represents a new purchase. Full cost divides combined expenses by combined BTC.</p></div>
+        <div><h3>Monthly decisions</h3><p>BTC follows a geometric diffusion. Power rates have separate trends and a common, mean-reverting log shock correlated with BTC. Difficulty follows its trend with an independent shock. Optional entry feedback changes next month’s difficulty drift using the prior revenue to cash cost ratio. This stylized response represents competition. Hardware and subsidy stay fixed for the simulated year.</p></div>
+        <div><h3>Value of flexibility</h3><p>At each month’s start, hold current conditions for 365/12 days. Pause a site when revenue falls below avoidable cost. Both policies keep paying capital charges. Discount month-end income at the chosen annual rate. This comparison uses physical scenarios, excludes taxes and restart frictions and gives no arbitrage-free price for BTC.</p></div>
+        <div><h3>Further reading</h3><p><a href="https://ccaf.io/cbnsi/cbeci/methodology">Cambridge electricity methodology</a> discusses efficiency and uncertainty. <a href="https://arxiv.org/abs/2002.11064">Yaish and Zohar</a> analyze mining as a bundle of options. The <a href="https://en.bitcoin.it/wiki/Difficulty">difficulty reference</a> explains the approximation for expected hashes. The inputs here are independent scenarios.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap foot-in"><span><b>Crypto Risk Monitor</b> &middot; Independent research</span><span>Educational research. Historical outcomes and simulations cannot predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+
+
+  <script src="assets/startup.js?v=26"></script>
+  <script src="assets/vendor/chart.umd.js"></script>
+  <script type="module" src="assets/app.js?v=26"></script>
+</body>
+</html>

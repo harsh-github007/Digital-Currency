@@ -3,51 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Method | Crypto Risk Monitor | Harsh Raj</title>
+  <title>Method | Crypto Risk Monitor</title>
   <meta name="description" content="Live prices and one-year risk for the 30 largest cryptocurrencies: volatility, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations, and a portfolio builder.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Crypto Risk Monitor: the top 30 digital assets">
   <meta property="og:description" content="Live prices, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations and a portfolio builder for the 30 largest cryptocurrencies.">
   <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
-  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=5">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=8">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#7B1E34">
-  <link rel="stylesheet" href="assets/style.css?v=7">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%237B1E34%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#213E54">
+  <link rel="stylesheet" href="assets/style.css?v=26">
+  <link rel="stylesheet" href="assets/desk.css?v=26">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23213E54%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
 </head>
 <body data-page="method">
-  <div class="band"><div class="wrap band-in"><span><b>RISK MONITOR</b><i>|</i>Digital assets &middot; top 30 by market value</span><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div></div>
   <header class="wrap masthead">
-    <a class="brand" href="index.html">Harsh Raj <span>Independent research</span></a>
-    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coin detail</a><a href="risk.html">Risk</a><a href="portfolio.html">Portfolio</a><a href="method.html" aria-current="page">Method</a><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Code</a></nav>
+    <a class="brand" href="index.html"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="4" fill="#213e54"/><path d="M7 23 Q12 14 15 21 T22 18 T33 11 M7 29 Q12 20 15 27 T22 24 T33 17" stroke="white" stroke-linecap="round" stroke-width="2.2" fill="none"/></svg>Risk Monitor</a>
+    <div class="utility"><button id="how" aria-haspopup="dialog">How to use</button></div>
+    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coins</a><a href="risk.html">Risk lab</a><a href="portfolio.html">Portfolio</a><a href="mining.html">Mining</a><a href="research.html">Research</a><a href="method.html" aria-current="page">Method</a></nav>
   </header>
 
   <main class="wrap">
-    <section class="cover" aria-labelledby="title">
-      <p class="kicker">Method and sources</p>
-      <h1 id="title">How every number is made</h1>
-      <p class="deck">Where the prices come from, how each risk measure is calculated, and what is left out.</p>
+    <section class="opening" aria-labelledby="title">
+      <div>
+        <h1 id="title">Methods and data sources</h1>
+        <p>Where the prices come from, how each risk measure is calculated, and what is left out.</p>
+        <div class="page-links"><a href="paper.html">Read the empirical research note ↗</a><span class="status" id="status" role="status"><i></i><span>Loading…</span></span></div>
+      </div>
     </section>
-
     <section class="section method" id="method-view" aria-labelledby="mHead">
       <h2 class="rule" id="mHead">The measures and the data</h2>
       <div class="methods-grid">
-        <div><h3>Returns and volatility</h3><p>Daily closing prices in US dollars. Volatility is the standard deviation of daily log returns, scaled by &radic;365 because crypto trades every day. Max drawdown is the largest fall from a previous high to a later low.</p></div>
-        <div><h3>Tail risk</h3><p>Historical one-day Value at Risk at 95% is the 5th percentile of the past year's daily returns, shown as a loss. Expected shortfall averages the returns at or below that cut-off. Both use history only and assume the past year is a fair guide, which it may not be.</p></div>
+        <div><h3>Completed UTC days</h3><p>Quotes can change during the day. Historical analysis uses the latest unbroken sequence of positive daily prices before the snapshot’s UTC date. A missing day breaks the sequence. The cross-section requires at least 360 closes. A stale series may end earlier than the others.</p></div>
+        <div><h3>Rolling coverage test</h3><p>For each test date, take the negative lower quantile of the preceding 60, 90 or 180 simple returns. A breach requires a strictly larger loss. The <a href="https://fraser.stlouisfed.org/files/docs/publications/bog_feds/feds_1995-024.pdf">Kupiec likelihood ratio</a> is twice the difference between binomial log likelihoods at the observed and nominal breach rates. Small tails, dependence, overlapping windows and ranking survivors limit interpretation. This test counts breaches and ignores clustering.</p></div>
+        <div><h3>Mining economics</h3><p>The <a href="mining.html">mining lab</a> combines energy-weighted power prices, estimated Bitcoin output, annuitized equipment and the option to pause. Its parameters describe two hypothetical facilities. Production costs cannot establish a price floor.</p></div>
+        <div><h3>Returns and volatility</h3><p>Daily closing prices in US dollars. The portfolio builder uses simple returns for both the mix and its components. Other pages use log returns for volatility. Volatility is the sample standard deviation of returns, scaled by &radic;365 because crypto trades every day. Max drawdown is the largest fall from a previous high to a later low.</p></div>
+        <div><h3>Tail risk</h3><p>Historical one-day Value at Risk at 95% is the negative of the fifth percentile of daily returns. Expected shortfall averages losses on dates at or beyond that threshold. The coin and risk tables display the corresponding signed returns. Both use history only and assume the past year is a fair guide, which it may not be.</p></div>
         <div><h3>Risk-adjusted return</h3><p>Sharpe = (average daily return &minus; daily risk-free rate) &divide; standard deviation, &times; &radic;365. Sortino replaces the standard deviation with downside deviation, so only falls below the risk-free rate count. The portfolio is rebalanced daily to fixed weights.</p></div>
-        <div><h3>Beta and correlation</h3><p>Each coin's daily returns against Bitcoin's on the same days. A beta of 1.5 means the coin has typically moved 1.5% for each 1% move in Bitcoin.</p></div>
+        <div><h3>Beta and correlation</h3><p>Each coin’s log returns against Bitcoin’s on shared dates. A beta of 1.5 means the coin has typically moved 1.5% for each 1% move in Bitcoin.</p></div>
+        <div><h3>Portfolio loss attribution</h3><p>At the chosen confidence, we interpolate the lower return quantile and include all dates at or below it, including ties. Each holding contributes its average weighted loss across those same portfolio dates. A gain offsets other losses. Dollar estimates use the starting amount each day. Charts compound returns. Presets use the saved end-of-period rankings, with no fees or slippage.</p></div>
         <div><h3>What is left out</h3><p>Stablecoins (annualised volatility under 5% over 90 days) and wrapped tokens such as WBTC or stETH, which track another coin's price, are left out of the risk table, charts and portfolio.</p></div>
-        <div><h3>Data</h3><p>Live prices, market values and rankings from <a href="https://coinpaprika.com" rel="noopener">CoinPaprika</a>; daily history from <a href="https://www.kraken.com" rel="noopener">Kraken</a>, with Coinbase and Binance.US as fallbacks. A scheduled job saves a year of history for the top 30 each day, used for the risk views and whenever the live feeds are down.</p></div>
+        <div><h3>Data</h3><p>Live prices, market values and rankings from <a href="https://coinpaprika.com" rel="noopener">CoinPaprika</a>. Daily history from <a href="https://www.kraken.com" rel="noopener">Kraken</a>, with Coinbase and Binance.US as fallbacks. A scheduled job saves a year of history for the top 30 each day, used for the risk views and whenever the live feeds are down.</p></div>
       </div>
     </section>
   </main>
 
-  <footer class="foot"><div class="wrap foot-in"><span><b>Harsh Raj</b> &middot; Independent research</span><span>For information only; not investment advice. Past volatility does not predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+  <footer class="foot"><div class="wrap foot-in"><span><b>Crypto Risk Monitor</b> &middot; Independent research</span><span>Educational research. Historical outcomes and simulations cannot predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
 
 
+  <script src="assets/startup.js?v=26"></script>
   <script src="assets/vendor/chart.umd.js"></script>
-  <script type="module" src="assets/app.js?v=20261208d"></script>
+  <script type="module" src="assets/app.js?v=26"></script>
 </body>
 </html>

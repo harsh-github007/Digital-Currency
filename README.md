@@ -2,113 +2,141 @@
 
 [![Tests](https://github.com/harsh-github007/Digital-Currency/actions/workflows/tests.yml/badge.svg)](https://github.com/harsh-github007/Digital-Currency/actions/workflows/tests.yml)
 
-A risk dashboard for the 30 largest cryptocurrencies by market value. It shows live prices and measures each coin over the past year the way a risk desk would: volatility, worst drawdown, Value at Risk, expected shortfall, Sharpe and Sortino ratios, and how the coins move together. A portfolio builder shows what mixing coins does to risk.
+Crypto Risk Monitor tests how much a portfolio could lose on a bad day, which assets account for that loss, and how often historical risk forecasts missed their thresholds. A separate research section examines Bitcoin mining economics and compares six groups of models on archived data.
 
-**Live site:** https://harsh-github007.github.io/Digital-Currency/
+[Open dashboard](https://harsh-github007.github.io/Digital-Currency/) · [Research paper (PDF)](research/crypto-risk-paper.pdf) · [Springer LaTeX source](research/crypto-risk-paper.tex) · [Reproduce the research](research/README.md)
 
-![Market overview with live prices and summary figures](assets/screenshot.png)
+**Main finding.** The central production-cost signal generated 4.93% more squared forecast error than an expanding average over 51 monthly predictions. All seven cost specifications trailed that benchmark. The bootstrap interval spans zero. Mining costs help estimate operating thresholds, while the evidence for a return forecast remains weak.
 
-## Pages
+![Market overview and Bitcoin closing prices](assets/screenshot.png)
 
-| Page | What it shows |
-|---|---|
-| [Market](index.html) | Market summary and the top 30 table. Select a coin to open its detail page |
-| [Coin detail](coin.html) | Price and volume, 30-day rolling volatility, and the coin's risk figures. Pick any coin from the list |
-| [Risk](risk.html) | Risk table for every coin with a full year of prices, risk against return, and the correlation grid |
-| [Portfolio](portfolio.html) | Portfolio builder with presets, custom weights, dollar VaR and the diversification benefit |
-| [Method](method.html) | How each measure is calculated, the data sources and what is left out |
+## Start locally
 
-## In one minute
+Run this command from the project root with Python 3.9 or later.
 
-| Question | Where to look | What it tells you |
+```sh
+python3 scripts/preview.py
+```
+
+Open [the dashboard](http://127.0.0.1:8174/). The preview binds to loopback and exposes only the dashboard files. Charts use a bundled [Chart.js](assets/vendor/chart.js-LICENSE.md) build. No build step or API key is required. Stop the server with Ctrl+C.
+
+## How to use
+
+Every page has a **How to use** guide. The dashboard uses navy for the main series, teal for gains and crimson for losses. The drawings and chart reveals finish automatically and respect the reduced-motion setting on your device.
+
+| Page | Try this | What to look for |
 |---|---|---|
-| How much does a coin swing? | Volatility, rolling volatility chart | A typical year's range, and whether risk is rising or falling now |
-| How bad can one day get? | 1-day VaR and expected shortfall | The loss beaten on only 1 day in 20, and the average loss on those days |
-| Was the risk worth it? | Sharpe and Sortino ratios | Return per unit of risk; Sortino counts only the downside swings |
-| Does owning several coins help? | Correlation grid, portfolio builder | How much volatility a mix removes compared with its parts |
+| [Market](index.html) | Select 7D, then search for BTC | Saved close and date versus the current quote |
+| [Coins](coin.html) | Select an asset and switch from 7 days to the longest available window | Dates of the biggest fall and the change in rolling volatility |
+| [Risk lab](risk.html) | Select BTC, 90 days and 95%. Switch to 99% and export both runs | Number and size of losses above the prior forecast |
+| [Portfolio](portfolio.html) | Save a 60% BTC / 40% ETH baseline, then select **Build from VaR** | Which holdings drive expected shortfall and how much the tail changes |
+| [Mining](mining.html) | Compare Base case with Power shock. Change one tariff and reset | The drawing highlights which sites run. Compare daily savings with annual profit after equipment costs |
+| [Research](research.html) | Change electricity assumptions, compare volatility models or vary transaction costs | Out-of-sample scores, illustrated scenarios, sensitivity and CSV exports |
+| [Paper](paper.html) | Review the forecast timeline and equations, then open the Springer-formatted PDF | Data attribution, identification limits and interpretation |
+| [Method](method.html) | Check the definitions before comparing two figures | Data dates, signs, volatility, credit for gains and sample limitations |
 
-## What it shows
+## Research results
 
-- **Market summary:** total market value of the top 30, 24-hour volume, Bitcoin's share, and how many coins rose or fell.
-- **Top 30 table (Exhibit 1, Market page):**
-  - Price, 24-hour, 7-day and 30-day changes, market value, distance below the all-time high, and a 7-day sparkline.
-  - Sortable and searchable, with an option to hide stablecoins and wrapped tokens.
-- **Coin detail (Exhibits 2 and 3, Coin detail page):**
-  - A 30-day, 90-day or 1-year price chart with volume, with the largest fall in that period noted beneath it.
-  - A 30-day rolling volatility chart, annualised, showing how risk has changed through the year.
-  - Return, volatility, max drawdown, beta and correlation to Bitcoin, 1-day VaR and expected shortfall at 95%, and Sharpe and Sortino ratios.
-- **Risk table (Exhibit 4, Risk page):** every coin with a full year of prices, side by side, sortable by any measure. Sorted by Sharpe ratio by default.
+![Cost model compared with BTC prices and holdout scores](assets/screenshot-research.png)
 
-![Risk table with VaR, expected shortfall, Sharpe and Sortino for each coin](assets/screenshot-risk.png)
+The research archive uses three date ranges. It stays fixed when background market quotes refresh. Follow the [reproduction guide](research/README.md) to rebuild the archived exhibits from the included data. The research page displays computed estimates and allows you to switch between predefined experiments. The interactive mining simulator runs directly in the browser.
 
-- **Risk and return (Exhibit 5):** each coin placed by one-year volatility against what $100 a year ago is worth now, with dot size showing market value.
-- **Correlation grid (Exhibit 6):** how the daily returns of the 10 largest coins moved together over the year.
-- **Portfolio builder (Exhibit 7, Portfolio page):**
-  - Pick a preset (Bitcoin only, 60/40 Bitcoin and Ethereum, equal weight or market-value weight of the top 10) or type your own weights.
-  - Set the amount invested and an annual risk-free rate for the Sharpe and Sortino ratios.
-  - Shows the portfolio's value, return, volatility, drawdown, VaR and expected shortfall in dollars, and its value against holding Bitcoin alone.
-  - A plain-English note compares the mix's volatility with the weighted average of its coins, which is the gain from diversification.
+| Research view | Method | What the sample shows |
+|---|---|---|
+| [Production costs](research.html#mining) | Modeled power, hardware, fees and difficulty, then expanding regression | The baseline RMSE was 15.83% versus 15.45% for the historical mean over February 2022 to April 2026. |
+| [Volatility](research.html#vol) | Rolling variance, EWMA, GARCH, EGARCH and a separate Heston simulation | EWMA scored the lowest QLIKE of the four variance forecasts on the year ending May 23, 2026. |
+| [Tail risk](research.html#tail) | Generalized Pareto tail fits, Gaussian and Student t copulas | The 95th-percentile fit estimated 99% daily BTC VaR at 10.09%. Only one test loss crossed it. |
+| [Regimes](research.html#regimes) | Two-state Gaussian hidden Markov model and retrospective break detection | Estimated annualized volatility differed sharply across states. Break dates use later observations. |
+| [Market factors](research.html#factors) | PCA, factor scores and a correlation network | One training direction captured 83.07% of the standardized squared projections in the 120-day test. |
+| [Allocation](research.html#allocation) | Equal weight, minimum variance, Markowitz, Black–Litterman, robust allocation and risk parity | At 10 bp the minimum-variance strategy reduced volatility but lost more than equal weights in the 120-day test. |
 
-![Portfolio builder with weights, risk figures and value against Bitcoin](assets/screenshot-portfolio.png)
+![Interactive correlation network of the eight-asset sample](assets/screenshot-network.png)
 
-## How the measures are calculated
+The [archived inputs](research/README.md) include transformed [Coin Metrics Community Data](https://github.com/coinmetrics/data#license) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), [Blockchain.com difficulty](https://www.blockchain.com/explorer/charts/difficulty), [EIA industrial electricity prices](https://www.eia.gov/opendata/browser/electricity/retail-sales) and the project’s saved market history. The software license is separate from third-party data rights.
 
-All measures use the past year of daily closing prices in US dollars and are calculated in [`assets/metrics.js`](assets/metrics.js), with tests in [`tests/`](tests/).
+## Check a historical VaR forecast
 
-| Measure | Calculation |
-|---|---|
-| Volatility | Standard deviation of daily log returns × √365 (crypto trades every day) |
-| Rolling volatility | The same, over each trailing 30-day window |
-| Max drawdown | Largest fall from a previous high to a later low |
-| 1-day VaR, 95% | The 5th percentile of daily returns (historical, linear interpolation), shown as a loss |
-| Expected shortfall, 95% | Average of the daily returns at or below that 5th percentile |
-| Sharpe ratio | (Average daily return − daily risk-free rate) ÷ standard deviation, × √365 |
-| Sortino ratio | As Sharpe, but dividing by downside deviation, so only returns below the risk-free rate count |
-| Beta and correlation | Each coin's daily returns against Bitcoin's on the same dates |
-| Portfolio | Daily returns of the chosen coins on shared dates, rebalanced to fixed weights every day |
+The December 14, 2026 snapshot ends on December 13 after excluding the unfinished UTC day. A 90-return lookback leaves 274 one-day forecasts, with 19 strict losses above the 95% threshold versus 13.7 expected. The sample will change when the data files change.
 
-VaR and expected shortfall are historical: they assume the past year is a fair guide to the next day, which it may not be. Crypto returns have fat tails, so a bad day can be much worse than the VaR figure.
+![Rolling historical VaR and realized losses](assets/screenshot-risk.png)
 
-## How it works
+For each test date, the forecast uses only earlier returns. The [Kupiec coverage statistic](https://fraser.stlouisfed.org/files/docs/publications/bog_feds/feds_1995-024.pdf) compares the observed breach frequency with the nominal probability. The model uses the binomial log likelihood with zero-count terms set to zero. Small samples and clustered exceptions limit interpretation. The CSV contains the date, window, confidence, realized loss, forecast and breach flag. Losses are fractions of exposure.
 
+## Build a portfolio from a loss budget
+
+1. Open **Portfolio** and select **60% BTC / 40% ETH**. Leave the starting investment at $10,000 and VaR confidence at 95%.
+2. Select **Save mix as baseline**. This holds the original weights and reserve for comparison until you reload the page. Without a saved baseline, the benchmark is Bitcoin.
+3. Enter $300 as the one-day loss budget and select **Build from VaR**. Open **Starting dollar amounts** to inspect each holding.
+4. Move the cash slider to test another reserve. The comparison uses identical dates, starting investment and confidence for both mixes. Reapply **Build from VaR** whenever you want to fit the current inputs again.
+
+### Worked example
+
+The December 14, 2026 snapshot contains 364 shared daily returns from closes spanning December 14, 2025 through December 13, 2026. The daily snapshot changes over time, so later runs will produce different results.
+
+| Measure | Original mix | After sizing |
+|---|---:|---:|
+| Bitcoin | $6,000 | $4,338 |
+| Ethereum | $4,000 | $2,892 |
+| Cash | $0 | $2,770 |
+| One-day historical VaR at 95% | $414.69 | $299.82 |
+| Expected shortfall at 95% | $655.93 | $474.24 |
+| Days with losses above $300 | 33 | 18 |
+| Maximum drawdown | −57.2% | −44.5% |
+
+**Why did losses still exceed $300?** VaR estimates a quantile. Extreme losses can exceed it. The reserve was sized and assessed on the same observations. Use **Risk lab** to evaluate rolling forecasts made from prior returns.
+
+### Calculation details
+
+The model preserves the relative crypto weights. With a positive fully invested dollar VaR, it divides the budget by that VaR and caps the invested fraction at 100%. It rounds the remaining cash fraction up to the nearest 0.1 percentage point. A zero or negative VaR requires no reserve under this rule. Cash earns zero. The risk-free rate affects only Sharpe and Sortino.
+
+The sketch shows normalized weights. For three or more assets it groups all holdings except the largest under **Other**. The loss breakdown still lists every selected asset. This page uses the saved market and history files together, so refreshing live quotes cannot change a preset mid-analysis. Select 95%, 97.5% or 99% confidence. The calculation linearly interpolates the lower quantile of shared daily simple returns and includes every date at or below it, including ties. Each component is the average negative weighted coin return on those same dates. Components sum to portfolio expected shortfall before display rounding.
+
+Dollar losses use a fixed starting notional. The wealth chart compounds daily. Presets use end-of-sample membership and rankings, omit transaction costs and are retrospective comparisons. The portfolio requires at least 30 consecutive returns. The CSV reports dates in UTC and dollar components to six decimals.
+
+![Portfolio comparison after fitting the 95% historical VaR budget](assets/screenshot-portfolio.png)
+
+## Mining economics
+
+![Two facilities responding to the same Bitcoin reference price](assets/screenshot-mining.png)
+
+The five annual columns compare new equipment vintages. The one-year simulation instead keeps the installed hardware fixed. Power rates trend separately at the two sites. The energy-weighted blend divides total spend by total kWh. The unweighted midpoint gives both sites equal influence. Both are hypothetical.
+
+Daily energy in kWh equals 24 × TH/s × J/TH × uptime × facility power multiplier ÷ 1,000. Expected BTC per day equals daily hashes divided by approximately difficulty × 2³², multiplied by the block subsidy plus fees after pool charges. Cash cost includes avoidable expenses. Full cost adds annualized equipment recovery.
+
+With the saved price of $47,602.10 the base scenario runs Site A and pauses Site B. The switch saves about $1.15 per day compared with running both sites. Accounting for a separate fixed capital charge can still leave a loss. These costs do not determine the intrinsic price of BTC.
+
+Each paired path uses identical shocks for both policies. The simulator uses seed 1729. Log power deviations mean-revert around regional trends with correlated BTC shocks. Difficulty has its own volatility and optional feedback from prior mining margins. A sensitivity table isolates the impact of a 1% rise in each of price, power and difficulty on discounted net income and the benefit of pausing. Monthly production decisions use information available at the start of that month. Equipment recovery continues while idle. Run **Export paths** to inspect 2,500 paired outcomes with their inputs. **Export costs** records the five vintages, including both cost measures and power aggregation.
+
+Read the [Cambridge electricity methodology](https://ccaf.io/cbnsi/cbeci/methodology), the [difficulty calculation](https://en.bitcoin.it/wiki/Difficulty) and [Yaish and Zohar on mining options](https://arxiv.org/abs/2002.11064) for background. This implementation is an illustrative physical scenario model. It assumes instantaneous switching and omits taxes, pool payout variance, restart costs and the feedback between profitability and network difficulty.
+
+## Data and conventions
+
+- The market and coin pages try [CoinPaprika](https://coinpaprika.com/) every two minutes while visible. A status label distinguishes saved, live and stale quotes. Asset logos can require internet access.
+- [The snapshot script](scripts/snapshot.py) collects prices from Kraken with Coinbase and Binance.US as fallbacks. Binance.US prices use USDT as a dollar proxy. Existing files in [data](data/) are raw inputs. The browser excludes the snapshot date and trims histories at the most recent missing day. New snapshots filter out the open day at collection.
+- Seven-day charts use eight consecutive daily prices for the asset itself. The displayed 7d return uses the same endpoints. When exchange history is missing, the snapshot and browser can use [CoinPaprika historical ticks](https://docs.coinpaprika.com/api-reference/tickers/get-historical-ticks-for-a-specific-coin) by exact asset ID. The short series can support a chart without qualifying for full-year risk. Hover over a line for its source and dates. Missing observations are labeled explicitly.
+- Cross-sectional risk requires at least 360 consecutive closes and excludes tokens classified as stable or wrapped. The available universe and end-of-period ranks introduce selection bias.
+- Coin volatility uses log returns with sample standard deviation scaled by √365. The portfolio uses daily simple returns. Drawdown measures the decline from a running high. Beta and correlation use aligned dates.
+- Sharpe uses mean daily excess return divided by sample standard deviation, scaled by √365. Sortino divides by the root mean square of negative excess returns including zeros. The annual risk-free rate is divided by 365.
+- [Market statistics](assets/metrics.js), [forecast and production models](assets/research.js), [browser data feeds](assets/sources.js), [Power BI materials](powerbi/) and [tests](tests/) are separate. The existing [snapshot workflow](.github/workflows/snapshot.yml) and [publishing workflow](.github/workflows/pages.yml) run on GitHub. The local preview does not trigger them.
+
+## Verification
+
+```sh
+npm test
+python3 -m pytest tests
+python3 scripts/mining_baseline.py --json
 ```
-CoinPaprika ──live, in the browser──> ranking, prices, market value, 24h/7d changes
-Kraken      ──live, in the browser──> one year of daily prices for the selected coin
-   (Coinbase, Binance.US as fallbacks)
 
-Daily GitHub Action ──> data/markets.json, history.json, history.csv
-   (a year of daily prices for the whole top 30: 30-day and 1-year changes,
-    sparklines, the risk table, the portfolio builder, and a fallback if the
-    live feeds fail)
+For the full research build, use Python 3.12 in an isolated environment with the pinned dependencies.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r research/requirements.txt pytest
+npm run research
+npm run test:research
 ```
 
-- **Live prices** come from the free [CoinPaprika API](https://api.coinpaprika.com), called directly from the visitor's browser and refreshed every two minutes.
-- **Daily price history** comes from [Kraken](https://docs.kraken.com/api/)'s public market data. Coinbase and Binance.US are used when Kraken doesn't list a coin. All three need no key and allow browser requests.
-- **The daily snapshot:**
-  - Once a day, [`.github/workflows/snapshot.yml`](.github/workflows/snapshot.yml) runs [`scripts/snapshot.py`](scripts/snapshot.py) to save a year of history for the whole top 30 in `data/`.
-  - The page uses it for the 30-day and 1-year changes, the sparklines and the risk charts, and falls back to it if the live feeds are down, saying so in the status badge.
-- **Wrapped tokens** such as WBTC and stETH track another coin's price and have no exchange market of their own, so they are labelled and left out of the risk table, charts and portfolio builder.
-- **Stablecoins** (annualised volatility under 5% over 90 days) are left out of the risk views in the same way.
+The Node test suite uses Python 3 for a cross-check of all five mining vintages. The Python snapshot tests require pytest. The baseline script uses only the standard library. The tests cover date handling, look-ahead, tail ties, loss attribution, equipment charges, zero-volatility paths and the effect of pausing.
 
-There is no build step and no server: the site is static HTML, CSS and JavaScript. [Chart.js](https://www.chartjs.org/) is committed to `assets/vendor/` rather than loaded from a CDN, so the page has no third-party dependency at run time and still works if that CDN is blocked or down. If the chart library cannot be loaded at all, the prices, table and correlation grid still render and the charts say so in place.
-
-## Running it
-
-```bash
-python -m http.server 8000    # then open http://localhost:8000
-npm test                      # statistics and risk-measure tests (Node 18+)
-python -m pytest tests        # snapshot script tests
-```
-
-**Deploying.** The site is published to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which runs on every push to `main` and again after each daily snapshot, so the published data stays current. Any other static host works too: on Vercel or Netlify, import the repository with no build command. The site runs from a subfolder as well as a domain root.
-
-**Daily snapshot.**
-- The Action runs every day at 01:17 UTC and can be started by hand from the *Actions* tab.
-- It commits updated files in `data/` only when something changed.
-- It needs no API keys.
-
-The [`powerbi/`](powerbi/) folder holds a Power BI version of the dashboard: a report template, its coin list and a PDF export.
-
-## Disclaimer
-
-For information only. Nothing here is investment advice. Past volatility does not predict future losses.
+For research use only. Past outcomes and hypothetical scenarios cannot predict future losses.

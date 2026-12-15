@@ -66,3 +66,25 @@ test('fetchHistory falls back to Coinbase, then Binance.US', async () => {
   resetCache();
   assert.equal(await fetchHistory('LEO', { fetchFn: async u => (u.endsWith('AssetPairs') ? ok({ result: {} }) : fail(404)) }), null);
 });
+
+test('a week needs exactly seven daily intervals and ignores earlier data',async()=>{
+  const {week}=await import('../assets/sources.js');
+  const dates=Array.from({length:9},(_,i)=>new Date(Date.UTC(2026,11,i+1)).toISOString().slice(0,10));
+  const prices=dates.map((_,i)=>i+1);
+  assert.deepEqual(week({t:dates,p:prices}).p,[2,3,4,5,6,7,8,9]);
+  assert.equal(week({t:dates.slice(0,7),p:prices.slice(0,7)}),null);
+  assert.equal(week({t:dates.filter((_,i)=>i!==3),p:prices.slice(1)}),null);
+  assert.equal(week({t:dates,p:[1,2,3,4,5,6,0,8,9]}),null);
+});
+
+test('ID-based history omits the current UTC day and preserves a flat series',async()=>{
+  const {week,fetchShortHistory}=await import('../assets/sources.js');
+  const now=Date.UTC(2026,11,14,17);
+  const rows=Array.from({length:9},(_,i)=>({timestamp:new Date(Date.UTC(2026,11,i+6)).toISOString(),price:i===8?2:1}));
+  const short=await fetchShortHistory('coin-id',{now,fetchFn:url=>{
+    assert(url.includes('/tickers/coin-id/historical?'));
+    return ok(rows);
+  }});
+  assert.deepEqual(week(short).p,Array(8).fill(1));
+  assert.equal(week(short).end,'2026-12-13');
+});

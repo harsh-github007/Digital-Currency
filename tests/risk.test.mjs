@@ -50,3 +50,61 @@ test('portfolio aligns dates, normalises weights and compounds daily', () => {
   close(pf.value[2], (1 + 0.05) * (1 + 0.075));
   assert.deepEqual(M.portfolio([a], [0]).returns, []);
 });
+
+const dated = prices => ({
+  t: prices.map((_, i) => new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10)),
+  p: prices,
+});
+test('tail attribution uses portfolio loss dates and preserves hedge offsets', () => {
+  const a = dated([...Array(20).fill(100), 80]);
+  const b = dated([...Array(20).fill(100), 110]);
+  const result = M.tailAttribution([a, b, dated([1])], [3, 1, 0]);
+  assert.equal(result.tail[0].date, '2026-01-21');
+  close(result.contributions[0], .15);
+  close(result.contributions[1], -.025);
+  close(result.es, .125);
+  close(result.es, M.expectedShortfall(result.returns));
+});
+test('ties are kept and missing calendar days fail closed', () => {
+  const flat = dated(Array(25).fill(3));
+  assert.equal(M.tailAttribution([flat], [1], .99).tail.length, 24);
+  for (const w of [[0], [-1], [Infinity], []]) assert.equal(M.tailAttribution([flat], w), null);
+  flat.t.splice(5, 1); flat.p.splice(5, 1);
+  assert.equal(M.tailAttribution([flat], [1]), null);
+});
+test('portfolio attribution reconciles at every confidence and for every tail day', () => {
+  const series = [2, 3, 7].map(k => dated(Array.from({length:366}, (_,i) => 50 + Math.sin(i/k))));
+  const weights = [4, 2, 1];
+  const pf = M.portfolio(series, weights);
+  for (const level of [.95, .975, .99]) {
+    const r = M.tailAttribution(series, weights, level);
+    close(r.threshold, M.valueAtRisk(pf.returns, level));
+    close(r.contributions.reduce((a,b) => a+b), M.expectedShortfall(pf.returns, level));
+    r.tail.forEach(day => close(day.components.reduce((a,b) => a+b), day.loss));
+  }
+});
+
+test('historical VaR sizing rounds cash upward, including boundary cases',()=>{
+  assert.equal(M.reserveForVaR(.06,10000,301),49.9);
+  assert.equal(M.reserveForVaR(.06,10000,300),50);
+  assert.equal(M.reserveForVaR(.06,10000,0),100);
+  assert.equal(M.reserveForVaR(.06,10000,600),0);
+  assert.equal(M.reserveForVaR(-.01,10000,10),0);
+  assert.equal(M.reserveForVaR(.05,10000,-1),null);
+});
+test('both mixes share dates and cash scales daily risk and contributions',()=>{
+  const t=Array.from({length:42},(_,i)=>new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10));
+  const coins=['A','B'].map((id,i)=>({id,symbol:id,h:{t:t.slice(i),p:t.slice(i).map((_,j)=>100+j%5)}}));
+  const mix=(id,cash)=>({weights:new Map([[id,1]]),cash});
+  const {current,baseline}=M.compareMixes(coins,mix('A',40),mix('B',0),.95);
+  assert.deepEqual(current.port.t,t.slice(1));
+  assert.deepEqual(current.port.t,baseline.port.t);
+  close(current.risk.threshold,.6*current.fullVaR);
+  close(current.risk.contributions[1],0);
+  close(current.risk.contributions[0],current.risk.es);
+  const cash=M.compareMixes(coins,mix('A',100),mix('B',0),.95).current;
+  close(cash.port.value.at(-1),1);
+  close(cash.risk.es,0);
+  coins[1].h.t.splice(15,1);
+  assert.equal(M.compareMixes(coins,mix('A',0),mix('B',0),.95),null);
+});

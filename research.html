@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research | Crypto Risk Monitor</title>
+  <meta name="description" content="Out-of-sample cryptocurrency research covering mining costs, volatility, tail risk, regimes, market factors and allocation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crypto Risk Monitor: the top 30 digital assets">
+  <meta property="og:description" content="Live prices, Value at Risk, expected shortfall, Sharpe and Sortino ratios, correlations and a portfolio builder for the 30 largest cryptocurrencies.">
+  <meta property="og:url" content="https://harsh-github007.github.io/Digital-Currency/">
+  <meta property="og:image" content="https://harsh-github007.github.io/Digital-Currency/assets/og.png?v=8">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#213E54">
+  <link rel="stylesheet" href="assets/style.css?v=26">
+  <link rel="stylesheet" href="assets/desk.css?v=26">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23213E54%27/%3E%3Cpath d=%27M6 22l7-8 5 5 8-10%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
+</head>
+<body data-page="research">
+  <header class="wrap masthead">
+    <a class="brand" href="index.html"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="4" fill="#213e54"/><path d="M7 23 Q12 14 15 21 T22 18 T33 11 M7 29 Q12 20 15 27 T22 24 T33 17" stroke="white" stroke-linecap="round" stroke-width="2.2" fill="none"/></svg>Risk Monitor</a>
+    <div class="utility"><button id="how" aria-haspopup="dialog">How to use</button></div>
+    <nav aria-label="Pages"><a href="index.html">Market</a><a href="coin.html">Coins</a><a href="risk.html">Risk lab</a><a href="portfolio.html">Portfolio</a><a href="mining.html">Mining</a><a href="research.html" aria-current="page">Research</a><a href="method.html">Method</a></nav>
+  </header>
+
+  <main class="wrap research">
+    <section class="opening" aria-labelledby="title">
+      <div>
+        <h1 id="title">Crypto risk research</h1>
+        <p>Compare six studies of mining costs, volatility, extreme losses, market regimes, shared risks and portfolio allocation.</p>
+        <div class="page-links"><a href="paper.html">Read the research paper ↗</a><span class="status" data-mode="snapshot" id="status" role="status"><i></i><span>Archived data</span></span></div>
+      </div>
+    </section>
+    <nav id="experiments" aria-label="Research models">
+      <a href="#mining">Mining costs</a><a href="#vol">Volatility</a><a href="#tail">Tail risk</a><a href="#regimes">Regimes</a><a href="#factors">Market factors</a><a href="#allocation">Allocation</a>
+    </nav>
+    <section class="experiment">
+      <div class="experiment-head"><h2 id="question"></h2><button id="export">Export CSV ↓</button></div>
+      <p id="sample"></p>
+      <div id="options"></div>
+      <div class="kpis" id="metrics"></div>
+      <div class="evidence">
+        <figure><figcaption id="chartTitle"></figcaption><div id="plot"><canvas id="evidenceChart" role="img"></canvas></div><div id="network" hidden></div></figure>
+        <aside><div class="kicker">Interpretation</div><p id="insight" aria-live="polite"></p><div class="kicker">What to watch</div><p id="warning"></p><a id="math">Method &amp; assumptions →</a></aside>
+      </div>
+      <h3 id="resultTitle"></h3>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Results table"><table id="results" class="tbl"></table></div>
+      <p id="instruction"></p>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap foot-in"><span><b>Crypto Risk Monitor</b> &middot; Independent research</span><span>Educational research. Historical outcomes and simulations cannot predict future losses.</span><a href="https://github.com/harsh-github007/Digital-Currency" rel="noopener">Source on GitHub</a></div></footer>
+
+
+  <script src="assets/startup.js?v=26"></script>
+  <script src="assets/vendor/chart.umd.js"></script>
+  <script type="module" src="assets/experiments.js?v=26"></script>
+</body>
+</html>
