@@ -44,7 +44,7 @@
         <div><h3>Risk-adjusted return</h3><p>Sharpe = (average daily return &minus; daily risk-free rate) &divide; standard deviation, &times; &radic;365. Sortino replaces the standard deviation with downside deviation, so only falls below the risk-free rate count. The portfolio is rebalanced daily to fixed weights.</p></div>
         <div><h3>Beta and correlation</h3><p>Each coin’s log returns against Bitcoin’s on shared dates. A beta of 1.5 means the coin has typically moved 1.5% for each 1% move in Bitcoin.</p></div>
         <div><h3>Portfolio loss attribution</h3><p>At the chosen confidence, we interpolate the lower return quantile and include all dates at or below it, including ties. Each holding contributes its average weighted loss across those same portfolio dates. A gain offsets other losses. Dollar estimates use the starting amount each day. Charts compound returns. Presets use the saved end-of-period rankings, with no fees or slippage.</p></div>
-        <div><h3>What is left out</h3><p>Stablecoins (annualised volatility under 5% over 90 days) and wrapped tokens such as WBTC or stETH, which track another coin's price, are left out of the risk table, charts and portfolio.</p></div>
+        <div><h3>What is left out</h3><p>The market overview includes stablecoins and wrapped tokens. Risk comparisons and portfolios exclude those identified by CoinPaprika ID. The USD peg list covers USDT, USDC, USDS, USDe and DAI, even during a depeg. New pegs require manual review. On the Coins page, a close below $0.99 or above $1.01 counts as outside the band.</p></div>
         <div><h3>Data</h3><p>Live prices, market values and rankings from <a href="https://coinpaprika.com" rel="noopener">CoinPaprika</a>. Daily history from <a href="https://www.kraken.com" rel="noopener">Kraken</a>, with Coinbase and Binance.US as fallbacks. A scheduled job saves a year of history for the top 30 each day, used for the risk views and whenever the live feeds are down.</p></div>
       </div>
     </section>
@@ -55,6 +55,6 @@
 
   <script src="assets/startup.js?v=26"></script>
   <script src="assets/vendor/chart.umd.js"></script>
-  <script type="module" src="assets/app.js?v=26"></script>
+  <script type="module" src="assets/app.js?v=27"></script>
 </body>
 </html>

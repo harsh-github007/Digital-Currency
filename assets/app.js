@@ -3,8 +3,8 @@ import './motion.js?v=26';
 import './usage.js?v=26';
 import {closedSeries} from './research.js?v=26';
 import {marketView, riskView, miningView} from './lab.js?v=26';
-import * as M from './metrics.js?v=26';
-import { fetchMarkets, fetchHistory, fetchShortHistory, week } from './sources.js?v=26';
+import * as M from './metrics.js?v=27';
+import { assetKind, fetchMarkets, fetchHistory, fetchShortHistory, week } from './sources.js?v=27';
 
 const BTC = 'btc-bitcoin';
 
@@ -58,16 +58,14 @@ async function getJSON(url, timeout = 12_000) {
   } finally { clearTimeout(t); }
 }
 
-/** Fill in what the live ticker lacks (30-day and 1-year change, sparkline) from saved history,
- *  and confirm stablecoins by their measured volatility. */
 function enrich(c) {
+  // Old snapshots inferred kind from price. Reclassify before any risk filter.
+  c.kind = assetKind(c.id);
   const h = state.snapshot?.coins[c.id] || state.histories.get(c.id);
   if (h && h.p.length >= 31) {
     const p = h.p, last = p.at(-1);
     c.ch30 = last / p[p.length - 31] - 1;
     c.ch1y = p.length > 360 ? last / p[0] - 1 : null;
-
-    if (c.kind === 'coin' && M.isStable(p)) c.kind = 'stable';
   }
   c.week = week(h) || week(state.histories.get(c.id));
   if (c.week) c.ch7=c.week.p[7]/c.week.p[0]-1;
@@ -281,13 +279,15 @@ async function renderDetail() {
   volChart?.destroy();volChart=null;
 
   const btcCoin = state.coins.find(x => x.id === BTC) || { id: BTC, symbol: 'BTC' };
-  const [h, btc] = await Promise.all([loadHistory(c), loadHistory(btcCoin)]);
+  const stable = c.kind === 'stable';
+  const quoteGap = ['Quote vs $1', pct(c.price > 0 ? c.price - 1 : null, 3)];
+  const [h, btc] = await Promise.all([loadHistory(c), stable ? null : loadHistory(btcCoin)]);
   if (c.id !== state.selected) return; // the user moved on while this loaded
   if (!h) {
     $('chartNote').textContent = c.kind === 'wrapped'
       ? `Price history is unavailable for this token. It tracks ${c.tracks}.`
       : 'No daily history available from the saved snapshot or exchange feeds. Try again later.';
-    $('stats').innerHTML = [['Market value', big(c.cap)], ['24h volume', big(c.vol)], ['Below all-time high', pctPlain(c.ath, 0)], ['7-day change', pct(c.ch7)]]
+    $('stats').innerHTML = [['Market value', big(c.cap)], ['24h volume', big(c.vol)], stable ? quoteGap : ['Below all-time high', pctPlain(c.ath, 0)], ['7-day change', pct(c.ch7)]]
       .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     priceChart?.destroy(); priceChart = null;
     return;
@@ -305,11 +305,19 @@ async function renderDetail() {
   const year = M.lastDays(h, 365);
   const dd = M.maxDrawdown(s.p);
   const vs = c.id === BTC || !btc ? null : M.versus(year, M.lastDays(btc, 365));
-  const stats = [
+  const peg = stable ? M.pegStats(s) : null;
+  const stats = stable ? [
+    quoteGap,
+    ['Largest gap from $1', peg ? pctPlain(peg.worst, 3) : '–'],
+    ['Closes outside ±1%', peg ? `${peg.outside} of ${s.p.length}` : '–'],
+    ['Longest run outside ±1%', peg ? `${peg.longest} days` : '–'],
+    ['Market value', big(c.cap)],
+    ['24h volume', big(c.vol)],
+  ] : [
     [`Return, ${s.p.length-1 + ' days'}`, pct(M.totalReturn(s.p)), cls(M.totalReturn(s.p))],
-    ['Annualised volatility', c.kind === 'stable' ? '–' : pctPlain(M.annualisedVol(s.p), 0)],
+    ['Annualised volatility', pctPlain(M.annualisedVol(s.p), 0)],
     ['Max drawdown', pctPlain(dd.drawdown, 0), dd.drawdown < 0 ? 'down' : ''],
-    ['Below all-time high', c.kind === 'stable' ? '–' : pctPlain(c.ath, 0)],
+    ['Below all-time high', pctPlain(c.ath, 0)],
     ['Beta to Bitcoin', vs ? num(vs.beta) : c.id === BTC ? 'benchmark' : '–'],
     ['Correlation with Bitcoin', vs ? num(vs.correlation) : c.id === BTC ? 'benchmark' : '–'],
     ['1-day VaR, 95%', c.kind === 'coin' ? pctPlain(-M.valueAtRisk(M.simpleReturns(year.p)), 1) : '–', 'down'],
@@ -320,11 +328,17 @@ async function renderDetail() {
     ['24h volume', big(c.vol)],
   ];
   $('stats').innerHTML = stats.map(([k, v, k2]) => `<div><dt>${k}</dt><dd class="${k2 || ''}">${v}</dd></div>`).join('');
-  $('chartNote').textContent = dd.drawdown < 0
-    ? `Largest fall in this period: ${pctPlain(dd.drawdown, 0)}, from ${dateLabel(s.t[dd.peakIndex])} to ${dateLabel(s.t[dd.troughIndex])}.`
-    : 'No fall from a previous high in this period.';
+  if (stable) {
+    $('chartNote').textContent = peg
+      ? 'Peg statistics use daily USD closes from ' + s.t[0] + ' to ' + s.t.at(-1) + ' UTC (' + s.source + '). Intraday moves are excluded.'
+      : 'USD close statistics unavailable. This chart uses ' + (s.source === 'Binance.US' ? 'USDT quotes.' : 'an unverified quote currency.');
+  } else {
+    $('chartNote').textContent = dd.drawdown < 0
+      ? `Largest fall in this period: ${pctPlain(dd.drawdown, 0)}, from ${dateLabel(s.t[dd.peakIndex])} to ${dateLabel(s.t[dd.troughIndex])}.`
+      : 'No fall from a previous high in this period.';
 
-  $('chartNote').textContent += ' '+s.t[0]+' to '+s.t.at(-1)+' UTC · '+(s.source || 'Saved data')+'. Risk sample '+(year.p.length-1)+' daily returns.';
+    $('chartNote').textContent += ' '+s.t[0]+' to '+s.t.at(-1)+' UTC · '+(s.source || 'Saved data')+'. Risk sample '+(year.p.length-1)+' daily returns.';
+  }
   const up = M.totalReturn(s.p) >= 0;
   const colour = css(up ? '--up' : '--down');
   const data = {

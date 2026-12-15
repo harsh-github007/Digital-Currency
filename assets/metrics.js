@@ -82,10 +82,19 @@ export function versus(asset, benchmark) {
   return { correlation: correlation(ra, rb), beta: beta(ra, rb), days: ra.length };
 }
 
-/** A coin whose price barely moves (stablecoins) would distort risk comparisons. */
-export function isStable(prices) {
-  const recent = prices.slice(-90);
-  return recent.length > 10 && annualisedVol(recent) < 0.05;
+// The input is an uninterrupted series of completed daily candles.
+export function pegStats({p, source}) {
+  if (!['Kraken', 'Coinbase', 'CoinPaprika'].includes(source) || !p.length) return null;
+  let outside = 0, run = 0, longest = 0, worst = 0;
+  for (const price of p) {
+    if (!Number.isFinite(price) || price <= 0) return null;
+    worst = Math.max(worst, Math.abs(price - 1));
+    if (price < 0.99 || price > 1.01) {
+      outside++;
+      longest = Math.max(longest, ++run);
+    } else run = 0;
+  }
+  return {outside, longest, worst};
 }
 
 /** Keep the last n days of a {t, p, ...} series. */

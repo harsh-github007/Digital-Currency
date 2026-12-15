@@ -14,6 +14,16 @@ export const WRAPPED = {
   'steth-lido-staked-ether': 'ETH', 'wsteth-wrapped-liquid-staked-ether-20': 'ETH', 'weeth-wrapped-eeth': 'ETH',
   'wbeth-wrapped-beacon-eth': 'ETH', 'weth-weth': 'ETH', 'wbtc-wrapped-bitcoin': 'BTC', 'cbbtc-coinbase-wrapped-btc': 'BTC',
 };
+// Reviewed USD pegs. Keep in sync with scripts/snapshot.py.
+export const USD_PEGS = new Set([
+  'usdt-tether', 'usdc-usd-coin', 'usds-usds', 'usde-ethena-usde', 'dai-dai',
+]);
+
+export function assetKind(id) {
+  if (USD_PEGS.has(id)) return 'stable';
+  return Object.hasOwn(WRAPPED, id) ? 'wrapped' : 'coin';
+}
+
 const KRAKEN_NAMES = { BTC: 'XBT', DOGE: 'XDG' };
 const DAY = 86_400_000;
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
@@ -32,9 +42,7 @@ async function getJSON(url, { fetchFn = fetch, timeout = 15_000 } = {}) {
  *  (the free tier reports them as 0). */
 export function fromPaprika(c) {
   const q = c.quotes.USD, f = x => (x == null ? null : x / 100);
-  const kind = WRAPPED[c.id] ? 'wrapped'
-    : q.price > 0.97 && q.price < 1.03 && Math.abs(q.percent_change_7d ?? 9) < 1 && Math.abs(q.percent_change_24h ?? 9) < 1 ? 'stable'
-    : 'coin';
+  const kind = assetKind(c.id);
   return {
     id: c.id, rank: c.rank, name: c.name, symbol: c.symbol,
     image: `https://static.coinpaprika.com/coin/${c.id}/logo.png`,

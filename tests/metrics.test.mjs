@@ -44,11 +44,11 @@ test('versus aligns on shared dates before comparing', () => {
   close(v.correlation, 1, 1e-9);
 });
 
-test('stablecoins are detected, volatile coins are not', () => {
-  const stable = Array.from({ length: 120 }, (_, i) => 1 + (i % 2 ? 0.0005 : -0.0005));
-  const wild = Array.from({ length: 120 }, (_, i) => 100 * (1 + 0.05 * Math.sin(i)));
-  assert.equal(M.isStable(stable), true);
-  assert.equal(M.isStable(wild), false);
+test('peg gaps count consecutive outside closes and include both band edges as inside', () => {
+  const p = [1, 0.98, 0.875, 0.99, 1.01, 1.02];
+  assert.deepEqual(M.pegStats({p, source: 'Kraken'}), {outside: 3, longest: 2, worst: 0.125});
+  assert.equal(M.pegStats({p, source: 'Binance.US'}), null);
+  assert.equal(M.pegStats({p: [], source: 'Coinbase'}), null);
 });
 
 test('lastDays keeps n returns worth of points', () => {
